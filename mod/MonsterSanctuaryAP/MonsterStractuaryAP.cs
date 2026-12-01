@@ -27,7 +27,10 @@ namespace MonsterSanctuaryAP
         internal static ConfigEntry<string> CfgSlot;
         internal static ConfigEntry<string> CfgPassword;
 
-        public static int _expmult = 1000;
+        internal static ConfigEntry<int> CfgExpMultiplier;
+
+        // Read by ExpMultiplierPatch; saved in the BepInEx config file.
+        public static int _expmult = 1;
 
         private void Awake()
         {
@@ -37,6 +40,8 @@ namespace MonsterSanctuaryAP
             CfgHost = Config.Bind("Connection", "HostName", "", "Archipelago server address (e.g. archipelago.gg:38281)");
             CfgSlot = Config.Bind("Connection", "SlotName", "", "Your slot name");
             CfgPassword = Config.Bind("Connection", "Password", "", "Server password (leave blank if none)");
+            CfgExpMultiplier = Config.Bind("Gameplay", "ExpMultiplier", 1, "Multiplies experience from battles (1 = normal)");
+            _expmult = Math.Max(1, CfgExpMultiplier.Value);
 
             ModsMenu.RegisterOptionsEvt += (_, _) =>
             {
@@ -44,7 +49,7 @@ namespace MonsterSanctuaryAP
                     modName: PluginName,
                     optionName: "EXP Multiplication",
                     displayValueFunc: () => _expmult.ToString(),
-                    possibleValuesFunc: () => new List<string> { "1", "1000", "2000", "5000", "10000", "50000", "100000" },
+                    possibleValuesFunc: () => new List<string> { "1", "2", "3", "5", "10", "100", "1000", "10000", "100000" },
 
                     // Use the string selection callback to parse and set your value safely!
                     onValueSelectFunc: (string selectedValue) =>
@@ -52,6 +57,7 @@ namespace MonsterSanctuaryAP
                         if (int.TryParse(selectedValue, out int result))
                         {
                             _expmult = result;
+                            CfgExpMultiplier.Value = result;
                             ModsMenu.LogInfo($"Value updated to: {_expmult}");
                         }
                     },
@@ -61,7 +67,8 @@ namespace MonsterSanctuaryAP
 
                     setDefaultValueFunc: () =>
                     {
-                        _expmult = 1000;
+                        _expmult = 1;
+                        CfgExpMultiplier.Value = 1;
                     }
                 );
             };
@@ -83,6 +90,13 @@ namespace MonsterSanctuaryAP
             RoomCheckTracker.Load();
 
             CreateUI();
+        }
+
+        private void Update()
+        {
+            MainThread.RunPending();
+            try { ItemGranter.Tick(); }
+            catch (Exception ex) { Log.LogError($"[AP] Item delivery failed: {ex}"); }
         }
 
         private void CreateUI()

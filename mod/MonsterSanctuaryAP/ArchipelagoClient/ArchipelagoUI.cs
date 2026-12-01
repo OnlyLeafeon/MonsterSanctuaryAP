@@ -77,6 +77,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
 
         private bool _lastKnownConnectionToAp = false;
         private bool _connecting;
+        private bool _userDisconnected;
         private string _connHost = "";
         private string _connPort = "38281";
         private string _connSlot = "";
@@ -87,18 +88,45 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             _style = new() { richText = true };
             _style.normal.textColor = Color.white;
 
-            ApState.ItemReceived += OnItemReceived;
+            // Both events are raised on the main thread (see ApState / MainThread),
+            // so the history list is never modified while OnGUI draws it.
+            // Items are announced when they are actually given (not when the server
+            // replays them on reconnect), so each shows up once.
+            ItemGranter.ItemApplied += OnItemReceived;
+            ApState.ItemSent += OnItemSent;
+        }
+
+        private void OnDestroy()
+        {
+            ItemGranter.ItemApplied -= OnItemReceived;
+            ApState.ItemSent -= OnItemSent;
+        }
+
+        private static ItemClassification Classify(ItemFlags flags)
+        {
+            // Flags combine (e.g. Advancement | NeverExclude), so test bits.
+            if ((flags & ItemFlags.Trap) != 0) return ItemClassification.Trap;
+            if ((flags & ItemFlags.Advancement) != 0) return ItemClassification.Progression;
+            if ((flags & ItemFlags.NeverExclude) != 0) return ItemClassification.Useful;
+            return ItemClassification.Normal;
+        }
+
+        private void OnItemSent(ItemInfo item, string receiver)
+        {
+            AddItemToHistory(new ItemTransferNotification
+            {
+                PlayerName = receiver,
+                ItemName = item?.ItemDisplayName ?? item?.ItemName ?? "an item",
+                Classification = Classify(item?.Flags ?? ItemFlags.None),
+                Action = ItemTransferType.Sent
+            });
         }
 
         private void OnItemReceived(ItemInfo item)
         {
-            bool isOwnItem = item.Player.Slot == ApState.Session.ConnectionInfo.Slot;
-            var classification = item.Flags switch
-            {
-                ItemFlags.Advancement => ItemClassification.Progression,
-                ItemFlags.Trap => ItemClassification.Trap,
-                _ => ItemClassification.Normal
-            };
+            if (item == null || !ApState.Authenticated) return;
+            bool isOwnItem = item.Player != null && item.Player.Slot == ApState.Slot;
+            var classification = Classify(item.Flags);
 
             if (isOwnItem)
             {
@@ -152,7 +180,15 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             {
                 _lastKnownConnectionToAp = true;
             }
-            else if (_lastKnownConnectionToAp && !ApState.IsConnected && GameStateManager.Instance.IsExploring())
+            else if (_lastKnownConnectionToAp && !ApState.IsConnected && _userDisconnected)
+            {
+                // The player chose to disconnect: no "connection lost" prompt.
+                _lastKnownConnectionToAp = false;
+                _userDisconnected = false;
+            }
+            else if (_lastKnownConnectionToAp && !ApState.IsConnected &&
+                     GameStateManager.Instance != null && GameStateManager.Instance.IsExploring() &&
+                     PopupController.Instance != null)
             {
                 _lastKnownConnectionToAp = false;
 
@@ -172,25 +208,22 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             PopupController.Instance.ShowRequest(
                 "Disconnected",
                 "Disconnected from Archipelago server. Attempt to reconnect?",
-                () =>
-                {
-                    ApState.Connect(
-                        ApData.CurrentFile.ConnectionInfo.HostName,
-                        ApData.CurrentFile.ConnectionInfo.SlotName,
-                        ApData.CurrentFile.ConnectionInfo.Password);
-
-                    if (!ApState.IsConnected)
+                () => ApState.ConnectAsync(
+                    ApData.CurrentFile.ConnectionInfo.HostName,
+                    ApData.CurrentFile.ConnectionInfo.SlotName,
+                    ApData.CurrentFile.ConnectionInfo.Password,
+                    ok =>
                     {
-                        StartCoroutine(DelayedAction(0.25f, () => ShowFailedToReconnectMessage()));
-                    }
-                });
+                        if (!ok) StartCoroutine(DelayedAction(0.25f, ShowFailedToReconnectMessage));
+                    }));
         }
 
         private void ShowFailedToReconnectMessage()
         {
             PopupController.Instance.ShowMessage(
                 "Disconnect",
-                "Failed to reconnect to the Archipelago server.");
+                "Failed to reconnect to the Archipelago server." +
+                (string.IsNullOrEmpty(ApState.LastError) ? "" : "\n" + ApState.LastError));
         }
 
         private void ShowDisconnectedMessage()
@@ -253,22 +286,29 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             string status;
             float boxWidth = 220;
 
-            if (_connecting)
+            if (ApState.IsConnecting)
             {
                 status = "Connecting...";
             }
             else if (ApState.IsConnected && ApState.Authenticated)
             {
-                status = $"Connected ({ApState.Session.ConnectionInfo.Slot})";
+                string slotName = ApState.Session.Players.GetPlayerName(ApState.Slot) ?? ApData.CurrentFile.ConnectionInfo.SlotName;
+                status = $"Archipelago: {slotName}";
+                boxWidth = Mathf.Max(220, 40 + 9 * status.Length);
+            }
+            else if (ApState.Authenticated)
+            {
+                status = "Connection lost - click to reconnect";
                 boxWidth = 300;
             }
-            else if (ApState.Session != null)
+            else if (!string.IsNullOrEmpty(ApState.LastError))
             {
-                status = "Status: Authentication failed";
+                status = "Connection failed - click to retry";
+                boxWidth = 300;
             }
             else
             {
-                status = "Not Connected — click to connect";
+                status = "Not connected - click to connect";
             }
 
             var oldColor = GUI.color;
@@ -279,17 +319,18 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             _style.normal.textColor = Color.white;
             _style.fontSize = 16;
 
-            if (GUI.Button(new Rect(16, 16, boxWidth - 8, 20), status, _style))
+            if (GUI.Button(new Rect(16, 16, boxWidth - 8, 20), status, _style) &&
+                PopupController.Instance != null && UIController.Instance != null)
             {
                 if (ApState.IsConnected)
                 {
                     PopupController.Instance.ShowRequest(
                         "Disconnect",
                         "Disconnect from Archipelago?",
-                        () => ApState.Disconnect(),
+                        () => { _userDisconnected = true; ApState.Disconnect(); },
                         null);
                 }
-                else if (!_connecting)
+                else if (!_connecting && !ApState.IsConnecting)
                 {
                     BeginConnectionFlow();
                 }
@@ -301,11 +342,28 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
         private void BeginConnectionFlow()
         {
             _connecting = true;
-            _connHost = "";
-            _connPort = "38281";
-            _connSlot = "";
-            _connPassword = "";
+            // Start from the last connection (or the BepInEx config file, which
+            // also allows host names longer than the in-game 20-character box).
+            string saved = ApData.CurrentFile.ConnectionInfo.HostName;
+            if (string.IsNullOrEmpty(saved)) saved = MonsterSanctuaryAPPlugin.CfgHost?.Value ?? "";
+            SplitHost(saved, out _connHost, out _connPort);
+            _connSlot = ApData.CurrentFile.ConnectionInfo.SlotName;
+            if (string.IsNullOrEmpty(_connSlot)) _connSlot = MonsterSanctuaryAPPlugin.CfgSlot?.Value ?? "";
+            _connPassword = ApData.CurrentFile.ConnectionInfo.Password;
+            if (string.IsNullOrEmpty(_connPassword)) _connPassword = MonsterSanctuaryAPPlugin.CfgPassword?.Value ?? "";
             this.StartCoroutine(DelayedAction(0.25f, PromptForHost));
+        }
+
+        private static void SplitHost(string address, out string host, out string port)
+        {
+            host = (address ?? "").Trim();
+            port = "38281";
+            int colon = host.LastIndexOf(':');
+            if (colon > 0 && int.TryParse(host.Substring(colon + 1), out _))
+            {
+                port = host.Substring(colon + 1);
+                host = host.Substring(0, colon);
+            }
         }
 
         private void PromptForHost()
@@ -315,7 +373,9 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                 string.IsNullOrEmpty(_connHost) ? "archipelago.gg" : _connHost,
                 (string host) =>
                 {
-                    _connHost = host;
+                    // Accept "host:port" typed into the host box.
+                    SplitHost(host, out _connHost, out string typedPort);
+                    if (host != null && host.Contains(":")) _connPort = typedPort;
                     this.StartCoroutine(DelayedAction(0.25f, PromptForPort));
                 },
                 () => _connecting = false,
@@ -369,7 +429,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             var fullAddress = $"{_connHost}:{_connPort}";
             PopupController.Instance.ShowRequest(
                 "Confirm Connection",
-                $"Host: {fullAddress}\nSlot: {_connSlot}\nPassword: {_connPassword}",
+                $"Host: {fullAddress}\nSlot: {_connSlot}\nPassword: {(string.IsNullOrEmpty(_connPassword) ? "(none)" : new string('*', _connPassword.Length))}",
                 () => ConnectToArchipelago(fullAddress),
                 () => this.StartCoroutine(DelayedAction(0.25f, PromptForHost)));
         }
@@ -381,22 +441,20 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             ApData.CurrentFile.ConnectionInfo.Password = _connPassword;
             ApData.Save();
 
-            ApState.Connect(fullAddress, _connSlot, _connPassword);
-
-            if (!ApState.IsConnected)
+            // Connect off the main thread so the game keeps running ("Connecting...").
+            ApState.ConnectAsync(fullAddress, _connSlot, _connPassword, ok =>
             {
-                this.StartCoroutine(DelayedAction(0.5f, () =>
+                if (ok)
                 {
-                    PopupController.Instance.ShowMessage(
-                        "Connection Failed",
-                        "Failed to connect. Check your settings and try again.",
-                        () => _connecting = false);
-                }));
-            }
-            else
-            {
-                _connecting = false;
-            }
+                    _connecting = false;
+                    return;
+                }
+                PopupController.Instance?.ShowMessage(
+                    "Connection Failed",
+                    "Failed to connect. Check your settings and try again." +
+                    (string.IsNullOrEmpty(ApState.LastError) ? "" : "\n" + ApState.LastError),
+                    () => _connecting = false);
+            });
         }
 
         private void DisplayItemHistory(int y)

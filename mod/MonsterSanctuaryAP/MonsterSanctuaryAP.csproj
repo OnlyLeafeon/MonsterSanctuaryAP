@@ -86,6 +86,8 @@
   <ItemGroup>
     <Compile Include="ArchipelagoClient\ApState.cs" />
     <Compile Include="ArchipelagoClient\ArchipelagoUI.cs" />
+    <Compile Include="ArchipelagoClient\ItemGranter.cs" />
+    <Compile Include="ArchipelagoClient\MainThread.cs" />
     <Compile Include="ArchipelagoClient\RoomCheckTracker.cs" />
     <Compile Include="Mapping\Locations.cs" />
     <Compile Include="ModMenu\Extensions\NumberExtensions.cs" />

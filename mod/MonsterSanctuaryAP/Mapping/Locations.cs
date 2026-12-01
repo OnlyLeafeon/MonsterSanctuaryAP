@@ -100,6 +100,13 @@ namespace MonsterSanctuaryAP.Mapping
             return map.TryGetValue(interactableId, out long id) ? id : (long?)null;
         }
 
+        /// <summary>Chest interactable id -> AP location id for one scene, or null.</summary>
+        public static IDictionary<string, long> GetSceneChests(string sceneName)
+        {
+            if (string.IsNullOrEmpty(sceneName)) return null;
+            return _sceneToInteractableId.TryGetValue(sceneName, out var map) ? map : null;
+        }
+
         public static long? GetLocationId(string locationName)
         {
             if (string.IsNullOrEmpty(locationName)) return null;

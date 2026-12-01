@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using MonsterSanctuaryAP.Mapping;
+using UnityEngine;
+
+namespace MonsterSanctuaryAP.ArchipelagoClient
+{
+    // Gives received Archipelago items to the player, resends chests opened while
+    // offline, and resends the goal. Runs every frame from the plugin's Update().
+    public static class ItemGranter
+    {
+        // ProgressManager values live in the save file, so they survive restarts.
+        private const string SaveMarker = "AP_Save";
+        private const string GoalKey = "AP_GoalReached";
+        private const string AppliedKeyPrefix = "AP_ItemsApplied_";
+        private const string VanillaAreaPrefix = "AP_VanillaArea_";
+
+        private static readonly Regex GoldPattern = new(@"^(\d+) G$");
+        private static readonly Dictionary<string, string> Aliases = new()
+        {
+            { "crystalchard", "crystalshard" },   // world item name typo
+            { "bluecaveskey", "bluecavekey" },    // game calls it "Blue Cave key"
+        };
+
+        private static Dictionary<string, BaseItem> _items;
+        private static object _syncedSession;
+        private static object _syncedProgress;
+
+        /// <summary>Raised (main thread) when a received item is actually given, once per item per save.</summary>
+        public static event Action<Archipelago.MultiClient.Net.Models.ItemInfo> ItemApplied;
+
+        public static bool InGame =>
+            GameController.Instance != null && PlayerController.Instance != null &&
+            PlayerController.Instance.Inventory != null && ProgressManager.Instance != null;
+
+        /// <summary>True once this save has been played connected to Archipelago.</summary>
+        public static bool IsArchipelagoSave => InGame && ProgressManager.Instance.GetBool(SaveMarker);
+
+        private static string AppliedKey => AppliedKeyPrefix + ApState.Seed + "_" + ApState.Slot;
+
+        public static void Tick()
+        {
+            if (!ApState.Authenticated || !InGame) return;
+
+            if (!ProgressManager.Instance.GetBool(SaveMarker))
+                ProgressManager.Instance.SetBool(SaveMarker, true, false);
+            // Remember which areas are left out, so chests there stay vanilla offline too.
+            foreach (string area in new[] { "Underworld", "ForgottenWorld" })
+            {
+                bool vanilla = ApState.VanillaAreas.Contains(area);
+                if (ProgressManager.Instance.GetBool(VanillaAreaPrefix + area) != vanilla)
+                    ProgressManager.Instance.SetBool(VanillaAreaPrefix + area, vanilla, false);
+            }
+
+            // Once per connection and loaded save: catch up on offline progress.
+            if (!ReferenceEquals(_syncedSession, ApState.Session) || !ReferenceEquals(_syncedProgress, ProgressManager.Instance))
+            {
+                _syncedSession = ApState.Session;
+                _syncedProgress = ProgressManager.Instance;
+                SyncOpenedChests();
+                if (ProgressManager.Instance.GetBool(GoalKey)) ApState.SendGoal();
+            }
+
+            if (GameStateManager.Instance == null || !GameStateManager.Instance.IsExploring()) return;
+            if (UIController.Instance?.PopupController != null && UIController.Instance.PopupController.IsOpen) return;
+
+            var received = ApState.Session.Items.AllItemsReceived;
+            int applied = ProgressManager.Instance.GetInt(AppliedKey);
+            if (applied >= received.Count) return;
+
+            // One item per frame, each with its own popup.
+            ProgressManager.Instance.SetInt(AppliedKey, applied + 1);
+            Grant(received[applied].ItemName, showPopup: true);
+            ItemApplied?.Invoke(received[applied]);
+        }
+
+        /// <summary>True if a chest location is part of this save's seed.</summary>
+        public static bool IsActiveLocation(long locationId, string sceneName)
+        {
+            if (ApState.Authenticated) return ApState.IsSlotLocation(locationId);
+            string area = MonsterRandomizer.AreaOf(sceneName);
+            return !(InGame && ProgressManager.Instance.GetBool(VanillaAreaPrefix + area));
+        }
+
+        public static void ReachedGoal()
+        {
+            if (InGame) ProgressManager.Instance.SetBool(GoalKey, true, false);
+            ApState.SendGoal();
+        }
+
+        /// <summary>Sends every chest location the save has already opened.</summary>
+        public static int SyncOpenedChests()
+        {
+            var entries = PlayerController.Instance?.Minimap?.Entries;
+            if (entries == null) return 0;
+
+            var opened = new List<long>();
+            foreach (var entry in entries)
+            {
+                if (entry?.MapData == null) continue;
+                var chests = Locations.GetSceneChests(entry.MapData.SceneName);
+                if (chests == null) continue;
+                foreach (var chest in chests)
+                {
+                    if (int.TryParse(chest.Key, out int id) && entry.IsInteractableActivated(id) && ApState.IsSlotLocation(chest.Value))
+                        opened.Add(chest.Value);
+                }
+            }
+            if (opened.Count > 0) ApState.CheckLocations(opened.ToArray());
+            return opened.Count;
+        }
+
+        /// <summary>Gives the player the game item for an Archipelago item name.</summary>
+        public static bool Grant(string apItemName, bool showPopup)
+        {
+            if (!InGame || string.IsNullOrEmpty(apItemName)) return false;
+
+            var gold = GoldPattern.Match(apItemName);
+            if (gold.Success)
+            {
+                int amount = int.Parse(gold.Groups[1].Value);
+                PlayerController.Instance.Gold += amount;
+                if (showPopup)
+                    UIController.Instance.PopupController.ShowMessage(
+                        Utils.LOCA("Treasure"),
+                        string.Format(Utils.LOCA("Obtained {0}"), GameDefines.FormatTextAsGold(amount + " G", forceNormalText: false)));
+                return true;
+            }
+
+            BaseItem item = FindItem(apItemName);
+            if (item == null)
+            {
+                MonsterSanctuaryAPPlugin.Log.LogWarning($"[AP] No game item for '{apItemName}'");
+                return false;
+            }
+
+            PlayerController.Instance.Inventory.AddItem(item, 1, 0);
+            if (showPopup) UIController.Instance.PopupController.ShowReceiveItem(item, 1, isChest: false);
+            UIController.Instance.Minimap?.UpdateKeys();
+            return true;
+        }
+
+        public static bool IsGold(string apItemName) => GoldPattern.IsMatch(apItemName ?? "");
+
+        public static BaseItem FindItem(string apItemName)
+        {
+            BuildItemTable();
+            if (_items == null) return null;
+            string key = MonsterRandomizer.Normalize(apItemName);
+            if (Aliases.TryGetValue(key, out string alias)) key = alias;
+            return _items.TryGetValue(key, out var item) ? item : null;
+        }
+
+        private static void BuildItemTable()
+        {
+            if (_items != null && _items.Count > 0) return;
+            var worldData = MonsterRandomizer.FindWorldData();
+            if (worldData?.Referenceables == null) return;
+
+            // Equipment exists as "Cape", "Cape+1" ... "Cape+5": prefer the base item.
+            var candidates = new Dictionary<string, List<BaseItem>>();
+            foreach (var referenceable in worldData.Referenceables)
+            {
+                if (referenceable == null) continue;
+                var item = referenceable.gameObject.GetComponent<BaseItem>();
+                if (item == null) continue;
+                foreach (string name in new[] { item.Name, referenceable.gameObject.name })
+                {
+                    string key = MonsterRandomizer.Normalize(name);
+                    if (key.Length == 0) continue;
+                    if (!candidates.TryGetValue(key, out var list)) candidates[key] = list = new List<BaseItem>();
+                    if (!list.Contains(item)) list.Add(item);
+                }
+            }
+            _items = candidates.ToDictionary(
+                pair => pair.Key,
+                pair => pair.Value.OrderBy(i => i.gameObject.name.Contains("+") ? 1 : 0).ThenBy(i => i.gameObject.name.Length).First());
+        }
+    }
+}

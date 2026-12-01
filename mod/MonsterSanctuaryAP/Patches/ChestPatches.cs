@@ -2,39 +2,74 @@ using System.Reflection;
 using HarmonyLib;
 using MonsterSanctuaryAP.ArchipelagoClient;
 using MonsterSanctuaryAP.Mapping;
-using UnityEngine.SceneManagement;
 
 namespace MonsterSanctuaryAP
 {
-    [HarmonyPatch]
+    // Chests that are Archipelago locations send a check instead of giving their
+    // vanilla contents. Mirrors Chest.OpenChest so the chest still shows as open
+    // and is saved as opened; chests opened offline are sent on the next connect.
+    [HarmonyPatch(typeof(Chest), "OpenChest")]
     public static class ChestPatches
     {
-        [HarmonyTargetMethod]
-        public static MethodBase TargetMethod()
+        private static readonly FieldInfo StateField = AccessTools.Field(typeof(Chest), "state");
+
+        [HarmonyPrefix]
+        public static bool Prefix(Chest __instance)
         {
-            return typeof(Chest).GetMethod("OpenChest", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (__instance == null || __instance.BraveryChest) return true;
+
+            long? locationId = Locations.GetLocationId(__instance.gameObject.scene.name, __instance.ID.ToString());
+            if (locationId == null) return true;                                   // not an AP location
+            if (!ApState.Authenticated && !ItemGranter.IsArchipelagoSave) return true;  // plain vanilla save
+            if (!ItemGranter.IsActiveLocation(locationId.Value, __instance.gameObject.scene.name)) return true;  // area left out of this seed
+
+            (StateField?.GetValue(__instance) as StateMachine<Chest.States>)?.SetState(Chest.States.Open);
+            GameStateManager.Instance.EndCinematic(__instance);
+
+            ApState.CheckLocation(locationId.Value);
+            ShowFoundMessage(locationId.Value);
+
+            SFXController.Instance.PlaySFX(__instance.SFXGetReward, __instance.GetRewardVolume);
+            PlayerController.Instance.Minimap.CurrentEntry.ActivateInteractable(__instance.ID);
+            MonsterSanctuaryAPPlugin.Log.LogInfo($"[AP] Chest {__instance.ID} in {__instance.gameObject.scene.name} -> location {locationId.Value}");
+            return false;
         }
 
-        [HarmonyPostfix]
-        public static void Postfix(Chest __instance)
+        private static void ShowFoundMessage(long locationId)
         {
-            if (__instance == null) return;
-            if (!ApState.IsConnected) return;
-
-            int chestId = __instance.ID;
-            string roomId = SceneManager.sceneCount > 1
-                ? SceneManager.GetSceneAt(1).name
-                : SceneManager.GetActiveScene().name;
-
-            long? locationId = Locations.GetLocationId(roomId, chestId.ToString());
-            if (locationId == null)
+            var popups = UIController.Instance.PopupController;
+            if (!ApState.Authenticated)
             {
-                MonsterSanctuaryAPPlugin.Log.LogWarning($"[AP] No location assigned for chest {chestId} in room {roomId}");
+                popups.ShowMessage("Archipelago", "Not connected. This chest will be sent when you reconnect.");
                 return;
             }
 
-            ApState.CheckLocation(locationId.Value);
-            MonsterSanctuaryAPPlugin.Log.LogInfo($"[AP] Sent check for chest {chestId} in room {roomId} (location {locationId.Value})");
+            var scouted = ApState.GetScouted(locationId);
+            if (scouted == null || scouted.Player == null)
+            {
+                popups.ShowMessage("Archipelago", "Sent an item to the multiworld.");
+                return;
+            }
+
+            // Our own items arrive through the server and get the normal item popup.
+            if (scouted.Player.Slot == ApState.Slot) return;
+
+            string receiver = scouted.Player.Alias ?? scouted.Player.Name;
+            popups.ShowMessage("Archipelago", $"Found {scouted.ItemDisplayName ?? scouted.ItemName} for {receiver}.");
+        }
+    }
+
+    [HarmonyPatch(typeof(EndCreditsScene), "Start")]
+    public static class GoalPatch
+    {
+        // The end-credits scene only plays after the Mad Lord is defeated.
+        [HarmonyPrefix]
+        public static void Prefix()
+        {
+            if (GameController.Instance == null) return;
+            if (!ApState.Authenticated && !ItemGranter.IsArchipelagoSave) return;
+            MonsterSanctuaryAPPlugin.Log.LogInfo("[AP] Mad Lord defeated: goal reached");
+            ItemGranter.ReachedGoal();
         }
     }
 }

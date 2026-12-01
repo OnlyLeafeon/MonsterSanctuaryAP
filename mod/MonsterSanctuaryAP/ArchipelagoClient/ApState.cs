@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Helpers;
+using Archipelago.MultiClient.Net.MessageLog.Messages;
 using Archipelago.MultiClient.Net.Models;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -12,9 +14,13 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
 {
     public static class ApState
     {
+        public const string GameName = "Monster Sanctuary";
+
         public static ArchipelagoSession Session { get; private set; }
         public static bool Authenticated { get; private set; }
         public static bool IsConnected => Session?.Socket?.Connected ?? false;
+        public static bool IsConnecting { get; private set; }
+        public static string LastError { get; private set; }
 
         public static string Seed
         {
@@ -25,7 +31,13 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             }
         }
 
+        public static int Slot => Authenticated ? Session.ConnectionInfo.Slot : -1;
+
+        // Raised on the main thread for every item this slot receives (live only).
         public static event Action<ItemInfo> ItemReceived;
+
+        // Raised on the main thread when this slot finds an item for someone else.
+        public static event Action<ItemInfo, string> ItemSent;
 
         public static Dictionary<string, object> SlotData { get; private set; } = new();
 
@@ -37,6 +49,26 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
 
         public static bool SkillTreeRando { get; private set; }
 
+        // This slot's locations (options can leave whole areas out).
+        private static HashSet<long> _slotLocations = new();
+
+        /// <summary>True if the location exists in this slot's seed.</summary>
+        public static bool IsSlotLocation(long locationId)
+        {
+            lock (_slotLocations) return _slotLocations.Contains(locationId);
+        }
+
+        /// <summary>Areas whose chests keep vanilla contents in this seed (from slot data).</summary>
+        public static List<string> VanillaAreas { get; private set; } = new();
+
+        // Location id -> what is there, from scouting all of this slot's locations.
+        private static readonly Dictionary<long, ScoutedItemInfo> _scouted = new();
+
+        public static ScoutedItemInfo GetScouted(long locationId)
+        {
+            lock (_scouted) return _scouted.TryGetValue(locationId, out var info) ? info : null;
+        }
+
         private static void ReadSlotData(Dictionary<string, object> slotData)
         {
             SlotData = slotData ?? new Dictionary<string, object>();
@@ -47,54 +79,88 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                 ? JArray.FromObject(starters).ToObject<List<string>>()
                 : new List<string>();
             SkillTreeRando = SlotData.TryGetValue("skillran", out var skill) && Convert.ToInt32(skill) != 0;
+            VanillaAreas = new List<string>();
+            if (SlotData.TryGetValue("underche", out var under) && Convert.ToInt32(under) == 0) VanillaAreas.Add("Underworld");
+            if (SlotData.TryGetValue("forgeche", out var forgotten) && Convert.ToInt32(forgotten) == 0) VanillaAreas.Add("ForgottenWorld");
             MonsterRandomizer.Reset();
         }
 
-        public static void Connect(string hostName, string slotName, string password)
+        /// <summary>Connects and logs in, blocking the calling thread. Returns true on success.</summary>
+        public static bool Connect(string hostName, string slotName, string password)
         {
             Disconnect();
+            LastError = null;
 
             try
             {
-                string host = hostName;
+                string host = (hostName ?? "").Trim();
                 int port = 38281;
-                if (hostName.Contains(":"))
+                int colon = host.LastIndexOf(':');
+                if (colon > 0 && int.TryParse(host.Substring(colon + 1), out int parsed))
                 {
-                    var parts = hostName.Split(':');
-                    host = parts[0];
-                    int.TryParse(parts[1], out port);
+                    port = parsed;
+                    host = host.Substring(0, colon);
                 }
 
-                Session = ArchipelagoSessionFactory.CreateSession(host, port);
-
-                var result = Session.TryConnectAndLogin(
-                    "Monster Sanctuary",
-                    slotName,
-                    ItemsHandlingFlags.AllItems,
-                    new Version(0, 5, 1),
-                    null,
-                    null,
-                    password,
-                    true
-                );
+                var session = ArchipelagoSessionFactory.CreateSession(host, port);
+                var result = session.TryConnectAndLogin(
+                    GameName, slotName, ItemsHandlingFlags.AllItems, new Version(0, 6, 7),
+                    null, null, string.IsNullOrEmpty(password) ? null : password, true);
 
                 if (result is LoginSuccessful login)
                 {
-                    Authenticated = true;
+                    Session = session;
                     ReadSlotData(login.SlotData);
-                    Session.Items.ItemReceived += OnItemReceived;
+                    lock (_slotLocations) _slotLocations = new HashSet<long>(session.Locations.AllLocations);
+                    Authenticated = true;
+                    session.Items.ItemReceived += OnItemReceived;
+                    session.MessageLog.OnMessageReceived += OnMessage;
+                    ScoutAllLocations();
+                    return true;
                 }
-                else if (result is LoginFailure failure)
-                {
-                    Debug.LogError($"[AP] Login failed: {string.Join(", ", failure.Errors)}");
-                    Authenticated = false;
-                }
+
+                LastError = result is LoginFailure failure ? string.Join(", ", failure.Errors) : "Login failed";
+                Debug.LogError($"[AP] Login failed: {LastError}");
+                try { session.Socket.Disconnect(); } catch { }
             }
             catch (Exception ex)
             {
+                LastError = ex.Message;
                 Debug.LogError($"[AP] Connection error: {ex.Message}");
-                Authenticated = false;
             }
+
+            Authenticated = false;
+            return false;
+        }
+
+        /// <summary>Connects on a background thread; onDone runs on the main thread.</summary>
+        public static void ConnectAsync(string hostName, string slotName, string password, Action<bool> onDone)
+        {
+            if (IsConnecting) return;
+            IsConnecting = true;
+            var thread = new Thread(() =>
+            {
+                bool ok = Connect(hostName, slotName, password);
+                MainThread.Post(() =>
+                {
+                    IsConnecting = false;
+                    onDone?.Invoke(ok);
+                });
+            }) { IsBackground = true, Name = "Archipelago connect" };
+            thread.Start();
+        }
+
+        private static void ScoutAllLocations()
+        {
+            var ids = Session.Locations.AllLocations.ToArray();
+            if (ids.Length == 0) return;
+            Session.Locations.ScoutLocationsAsync(found =>
+            {
+                lock (_scouted)
+                {
+                    foreach (var pair in found) _scouted[pair.Key] = pair.Value;
+                }
+            }, false, ids);
         }
 
         private static void OnItemReceived(ReceivedItemsHelper helper)
@@ -102,8 +168,24 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             while (helper.Any())
             {
                 var item = helper.DequeueItem();
-                ItemReceived?.Invoke(item);
+                MainThread.Post(() => ItemReceived?.Invoke(item));
             }
+        }
+
+        private static void OnMessage(LogMessage message)
+        {
+            if (message is ItemSendLogMessage send && send.IsSenderTheActivePlayer && !send.IsReceiverTheActivePlayer)
+            {
+                string receiver = send.Receiver?.Alias ?? send.Receiver?.Name ?? "someone";
+                MainThread.Post(() => ItemSent?.Invoke(send.Item, receiver));
+            }
+        }
+
+        public static void SendGoal()
+        {
+            if (!Authenticated) return;
+            try { Session.SetGoalAchieved(); }
+            catch (Exception ex) { Debug.LogError($"[AP] Failed to send goal: {ex.Message}"); }
         }
 
         public static int GetSeedHash()
@@ -134,7 +216,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
 
         public static void CheckLocations(params long[] locationIds)
         {
-            if (!IsConnected) return;
+            if (!IsConnected || !Authenticated) return;
 
             long[] toCheck = locationIds.Where(id => !IsLocationChecked(id)).ToArray();
             if (toCheck.Length == 0) return;
@@ -152,9 +234,16 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
         {
             if (Session != null)
             {
-                try { Session.Socket.Disconnect(); } catch { }
+                try
+                {
+                    Session.Items.ItemReceived -= OnItemReceived;
+                    Session.MessageLog.OnMessageReceived -= OnMessage;
+                    Session.Socket.Disconnect();
+                }
+                catch { }
                 Session = null;
             }
+            lock (_scouted) _scouted.Clear();
             Authenticated = false;
         }
     }
