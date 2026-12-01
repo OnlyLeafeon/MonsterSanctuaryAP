@@ -6,8 +6,8 @@ from worlds.AutoWorld import World, WebWorld
 
 from .items import MonsterSanctuaryItem, item_table, item_name_to_id, item_name_groups
 from .locations import MonsterSanctuaryLocation, location_table
-from .monster_logic import (GIFT_EGGS, area_regions, build_monster_map, monster_item_name, monsters_in_area,
-                            pick_starters)
+from .monster_logic import (GIFT_EGGS, area_regions, build_monster_map, monster_item_name, monster_rooms,
+                            pick_starters, scene_regions)
 from .options import Goal, MonsterSanctuaryOptions, RandomizeMonstersType, option_groups
 from .regions import create_regions as build_regions
 from .rules import set_rules as apply_rules
@@ -42,6 +42,7 @@ class MonsterSanctuaryWorld(World):
     options_dataclass = MonsterSanctuaryOptions
     options: MonsterSanctuaryOptions
     monster_map: Dict[str, Dict[str, str]]
+    location_count: int
     starters: List[str]
     option_groups = option_groups
 
@@ -69,6 +70,15 @@ class MonsterSanctuaryWorld(World):
         item_def = _item_by_name[name]
         return MonsterSanctuaryItem(item_def.name, item_def.classification, item_def.id, self.player)
 
+    def excluded_areas(self) -> set:
+        """Areas whose chests are not locations, from the Include ... options."""
+        areas = set()
+        if not self.options.underche.value:
+            areas.add("Underworld")
+        if not self.options.forgeche.value:
+            areas.add("ForgottenWorld")
+        return areas
+
     def create_items(self) -> None:
         item_pool = []
         for item_def in item_table:
@@ -81,7 +91,7 @@ class MonsterSanctuaryWorld(World):
             item_def.name for item_def in item_table
             if item_def.classification == ItemClassification.filler
         ]
-        remaining = len(location_table) - len(item_pool)
+        remaining = self.location_count - len(item_pool)
         for _ in range(remaining):
             item_pool.append(self.create_item(self.random.choice(filler_names)))
 
@@ -89,31 +99,39 @@ class MonsterSanctuaryWorld(World):
 
     def create_regions(self) -> None:
         regions = build_regions(self)
+        excluded = self.excluded_areas()
+        self.location_count = 0
         for location_def in location_table:
+            if location_def.region.split("_", 1)[0] in excluded:
+                continue
             region = regions[location_def.region]
             region.add_locations({location_def.name: location_def.id}, MonsterSanctuaryLocation)
+            self.location_count += 1
 
-        # One event per monster the player can meet in an area, collected once
-        # any room of that area is reachable. Exploration obstacles check for
-        # these (see rules.py). Starting familiars are not counted: the player
-        # picks one of four, so logic cannot know which.
-        rooms_by_area = area_regions(regions)
-        for area, monsters in monsters_in_area(self.monster_map).items():
-            rooms = rooms_by_area.get(area)
-            if not rooms:
+        # One event per monster, collected once any room where it is met (after
+        # randomization) is reachable. Exploration obstacles check for these
+        # (see rules.py). Starting familiars are not counted: the player picks
+        # one of four, so logic cannot know which. Events are parented to Menu
+        # so that reaching *any* of those rooms counts.
+        anchor = regions["Menu"]
+        regions_of_room = scene_regions(name for name in regions if name != "Menu")
+        for monster, rooms in monster_rooms(self.monster_map).items():
+            targets = [region for room in rooms for region in regions_of_room.get(room, [])]
+            if not targets:
                 continue
-            # Parented to Menu so that reaching *any* room of the area counts.
-            anchor = regions["Menu"]
-            for monster in monsters:
-                event = MonsterSanctuaryLocation(self.player, f"{area} - {monster} Encounter", None, anchor)
-                event.access_rule = (
-                    lambda state, rooms=rooms: any(state.can_reach_region(room, self.player) for room in rooms)
-                )
-                event.place_locked_item(MonsterSanctuaryItem(
-                    monster_item_name(monster), ItemClassification.progression, None, self.player))
-                anchor.locations.append(event)
+            event = MonsterSanctuaryLocation(self.player, f"Meet {monster}", None, anchor)
+            event.access_rule = (
+                lambda state, targets=targets: any(state.can_reach_region(t, self.player) for t in targets)
+            )
+            event.place_locked_item(MonsterSanctuaryItem(
+                monster_item_name(monster), ItemClassification.progression, None, self.player))
+            anchor.locations.append(event)
 
+        rooms_by_area = area_regions(regions)
+        met = monster_rooms(self.monster_map)
         for area, monster, trade_for in GIFT_EGGS:
+            if trade_for is not None and trade_for not in met:
+                continue  # nothing to trade for it in this seed
             rooms = rooms_by_area[area]
             needed = monster_item_name(trade_for) if trade_for else None
             event = MonsterSanctuaryLocation(self.player, f"{area} - {monster} Egg", None, regions["Menu"])

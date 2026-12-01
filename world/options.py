@@ -67,12 +67,16 @@ class SkillTreeRando(Toggle):
     display_name = "Randomize Skill Trees"
 
 class UnderworldChecks(Toggle):
-    "Adds the underworld into the location pool (key of power will still be in the pool)"
+    """Makes the Underworld's chests locations. When off, they keep their vanilla
+    contents; the area can still be explored and its monsters still count."""
     display_name = "Include Underworld"
+    default = False
 
 class ForgottenChecks(Toggle):
-    "Adds the forgotten world to the location pool"
+    """Makes the Forgotten World's chests locations. When off, they keep their
+    vanilla contents; the area can still be explored and its monsters still count."""
     display_name = "Include Forgotten World"
+    default = False
 
 class LoreRemoval(Toggle):
     "Removes story from blocking gameplay"

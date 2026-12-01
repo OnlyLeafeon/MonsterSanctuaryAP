@@ -406,19 +406,26 @@ location_logic: dict[str, str] = {
 }
 
 
-# What the game needs before an area can be explored at all (from the
-# community chest / requirements spreadsheet). Applied to every entrance into
-# the area's rooms, so its chests and monster encounters inherit it.
-area_requirements: dict[str, str] = {
-    "AncientWoods": "DJ",
+# Area requirements from the community chest / requirements spreadsheet.
+# Entry requirements (locked doors, "required to enter") go on every entrance
+# into the area's rooms, so chests and monster encounters there inherit them.
+entry_requirements: dict[str, str] = {
     "SnowyPeaks": "DJ & DL",
-    "MagmaChamber": "M & DJ",
+    "MagmaChamber": "M",
+    "Underworld": "ST5",
+    "AbandonedTower": "KOP1",
+    "BlobBurg": "BK1",
+}
+# "Required for all checks" notes go on the area's chests only: monsters met on
+# the way (e.g. Horizon Beach's swimmers) must stay catchable without them.
+check_requirements: dict[str, str] = {
+    "AncientWoods": "DJ",
+    "MagmaChamber": "DJ",
     "SunPalace": "DJ",
     "HorizonBeach": "DJ & S",
     "MysticalWorkshop": "DJ & DLA",
-    "Underworld": "ST5",
-    "AbandonedTower": "KOP1 & DJ",
-    "BlobBurg": "BK1 & DJ",
+    "AbandonedTower": "DJ",
+    "BlobBurg": "DJ",
     "ForgottenWorld": "DJ",
 }
 
@@ -428,12 +435,18 @@ def set_rules(world) -> None:
     multiworld = world.multiworld
 
     for region in multiworld.get_regions(player):
-        requirement = area_requirements.get(region.name.split("_", 1)[0])
-        if requirement:
-            rule = rf.build_rule(requirement, player)
+        area = region.name.split("_", 1)[0]
+        if area in entry_requirements:
+            rule = rf.build_rule(entry_requirements[area], player)
             for entrance in region.entrances:
                 add_rule(entrance, rule)
+        if area in check_requirements:
+            rule = rf.build_rule(check_requirements[area], player)
+            for location in region.locations:
+                if location.address is not None:
+                    add_rule(location, rule)
 
+    existing = {location.name for location in multiworld.get_locations(player)}
     for location_name, logic in location_logic.items():
-        location = multiworld.get_location(location_name, player)
-        rf.set_location_rule(location, player, logic)
+        if location_name in existing:  # areas can be left out by options
+            rf.set_location_rule(multiworld.get_location(location_name, player), player, logic)

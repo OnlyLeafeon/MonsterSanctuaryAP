@@ -1,28 +1,36 @@
 """Monster randomization and the "which monsters can the player have" logic.
 
 The world decides where every monster appears and sends that mapping to the
-client in slot data, so logic and game always agree. Logic then models each
-monster that appears in an area as an event, collectable once any room of that
-area is reachable, and exploration obstacles check for a monster whose ability
-clears them (see rules.py).
+client in slot data, so logic and game always agree. Logic models each monster
+as an event that is collected once any room where it is met (after
+randomization) is reachable; exploration obstacles then check for a monster
+whose ability clears them (see rules.py).
+
+data/encounters.json lists, per room (scene), the monsters of its wild
+encounters (Normal and GuaranteedEggDrop) and of its champion fights. It was
+exported from the game's own WorldData.Maps. Only wild encounters are shuffled;
+the client leaves champion fights alone too.
 """
 from __future__ import annotations
 
+import json
+import pkgutil
 from random import Random
 from typing import Dict, Iterable, List
 
 from . import ability_data
 
+ENCOUNTERS: Dict[str, Dict[str, List[str]]] = json.loads(
+    pkgutil.get_data(__name__, "data/encounters.json").decode("utf-8"))
+
 # Area keys are the room-name prefixes used by regions.py and by the game's
-# scene names (e.g. "MountainPath_North3" -> "MountainPath").
+# scene names (e.g. "MountainPath_North3" -> "MountainPath"). Keeper Stronghold
+# (Eternity's End) is never shuffled.
 AREA_KEYS = [
     "MountainPath", "BlueCave", "StrongholdDungeon", "SnowyPeaks", "SunPalace",
     "AncientWoods", "HorizonBeach", "MagmaChamber", "MysticalWorkshop",
     "Underworld", "BlobBurg", "ForgottenWorld", "AbandonedTower",
 ]
-# Eternity's End lives inside the Keeper Stronghold scenes.
-ETERNITYS_END = "KeeperStronghold"
-ETERNITYS_END_REGIONS = ["KeeperStronghold_EndOfTime"]
 
 # Used by the "balanced" monster grouping: monsters only move within a tier.
 TIERS = {
@@ -37,6 +45,16 @@ SPECTRALS = sorted(name for name, info in ability_data.monsterlist.items()
 # Never shuffled and never counted as obtainable.
 UNCATCHABLE = {"Mad Lord"}
 
+# Monsters given as eggs by NPCs rather than met in encounters (never
+# shuffled): (area key, monster, monster whose egg is traded for it or None).
+GIFT_EGGS = [
+    ("SnowyPeaks", "Shockhopper", "Dodo"),   # Lady Stasis trades it for a Dodo egg
+    ("MagmaChamber", "Skorch", None),        # Bex, after a battle
+]
+
+# Eggs that are Archipelago items: receiving one counts as having the monster.
+EGG_ITEMS = {"Bard": "Bard Egg"}
+
 # RandomizeMonsterGrouping values (see options.py).
 GROUP_REGION = 0
 GROUP_BALANCED = 1
@@ -47,26 +65,17 @@ GROUP_BALANCED_LATE_SPECTRAL = 5
 GROUP_RANDOM_SPECTRAL = 6
 
 
-def _area_key(region_label: str) -> "str | None":
-    if region_label == "Eternity's End":
-        return ETERNITYS_END
-    key = ability_data.normalize_region(region_label)
-    return key if key in AREA_KEYS else None
+def area_of(scene: str) -> str:
+    return scene.split("_", 1)[0]
 
 
 def native_monsters() -> Dict[str, List[str]]:
-    """Area key -> monsters that appear there in the vanilla game."""
-    natives: Dict[str, List[str]] = {key: [] for key in AREA_KEYS + [ETERNITYS_END]}
-    for name, info in ability_data.monsterlist.items():
-        if name in UNCATCHABLE:
-            continue
-        for label in info["regions"]:
-            key = _area_key(label)
-            if key is not None and name not in natives[key]:
-                natives[key].append(name)
-    for key in natives:
-        natives[key].sort()
-    return natives
+    """Area key -> monsters of the area's wild encounters in the vanilla game."""
+    natives: Dict[str, set] = {key: set() for key in AREA_KEYS}
+    for scene, room in ENCOUNTERS.items():
+        if area_of(scene) in natives:
+            natives[area_of(scene)].update(m for m in room["wild"] if m not in UNCATCHABLE)
+    return {key: sorted(names) for key, names in natives.items()}
 
 
 def _wild(natives: Dict[str, List[str]]) -> List[str]:
@@ -80,11 +89,35 @@ def _bijection(pool: Iterable[str], rng: Random) -> Dict[str, str]:
     return dict(zip(sources, targets))
 
 
-def build_monster_map(grouping: int, rng: Random) -> Dict[str, Dict[str, str]]:
+def obtainable_monsters(monster_map: Dict[str, Dict[str, str]]) -> set:
+    """Monsters the player can get at all: met somewhere, gift eggs whose trade
+    monster exists, and eggs that are items."""
+    met = set(monster_rooms(monster_map))
+    gifts = {monster for _, monster, trade_for in GIFT_EGGS if trade_for is None or trade_for in met}
+    return met | gifts | set(EGG_ITEMS)
+
+
+def covers_every_obstacle(monster_map: Dict[str, Dict[str, str]]) -> bool:
+    """True if every obstacle type can still be cleared by some obtainable monster."""
+    have = {ability for name in obtainable_monsters(monster_map)
+            for ability in ability_data.monsterlist.get(name, {}).get("ability", [])}
+    return all(set(info["abilitys"]) & have for info in ability_data.ability_uses.values())
+
+
+def build_monster_map(grouping: int, rng: Random, attempts: int = 200) -> Dict[str, Dict[str, str]]:
     """Area key -> {vanilla monster: replacement}, only listing changed monsters.
 
-    Eternity's End (the spectral familiars) is never shuffled.
+    Groupings that add the spectrals to a pool push some native monsters out;
+    reshuffle until every exploration ability is still obtainable somewhere.
     """
+    for _ in range(attempts):
+        monster_map = _shuffle(grouping, rng)
+        if covers_every_obstacle(monster_map):
+            return monster_map
+    raise RuntimeError("Could not place monsters so that every exploration ability stays obtainable.")
+
+
+def _shuffle(grouping: int, rng: Random) -> Dict[str, Dict[str, str]]:
     natives = native_monsters()
     per_area: Dict[str, Dict[str, str]] = {}
 
@@ -118,21 +151,15 @@ def build_monster_map(grouping: int, rng: Random) -> Dict[str, Dict[str, str]]:
     }
 
 
-def monsters_in_area(monster_map: Dict[str, Dict[str, str]]) -> Dict[str, List[str]]:
-    """Area key -> monsters the player can meet there after randomization."""
-    result = {}
-    for key, names in native_monsters().items():
-        changes = monster_map.get(key, {})
-        result[key] = sorted({changes.get(name, name) for name in names})
-    return result
-
-
-# Monsters given as eggs by NPCs rather than met in encounters (so never
-# shuffled). Area key -> (monster, monster needed for the trade or None).
-GIFT_EGGS = [
-    ("SnowyPeaks", "Shockhopper", "Dodo"),   # Lady Stasis trades it for a Dodo egg
-    ("MagmaChamber", "Skorch", None),        # Bex, after a battle
-]
+def monster_rooms(monster_map: Dict[str, Dict[str, str]]) -> Dict[str, List[str]]:
+    """Monster -> rooms (scenes) where it can be met after randomization."""
+    rooms: Dict[str, set] = {}
+    for scene, room in ENCOUNTERS.items():
+        changes = monster_map.get(area_of(scene), {})
+        met = {changes.get(name, name) for name in room["wild"]} | set(room["champion"])
+        for name in met - UNCATCHABLE:
+            rooms.setdefault(name, set()).add(scene)
+    return {name: sorted(scenes) for name, scenes in rooms.items()}
 
 
 def pick_starters(rng: Random) -> List[str]:
@@ -140,12 +167,25 @@ def pick_starters(rng: Random) -> List[str]:
     return rng.sample(_wild(native_monsters()), 4)
 
 
+def scene_regions(region_names: Iterable[str]) -> Dict[str, List[str]]:
+    """Room (scene) -> logic regions that are that room or a part of it."""
+    names = sorted(region_names)
+    scenes = set(ENCOUNTERS) | {name.rsplit("_", 1)[0] for name in names}
+    result: Dict[str, List[str]] = {}
+    for name in names:
+        parts = name.split("_")
+        for k in range(len(parts), 0, -1):
+            candidate = "_".join(parts[:k])
+            if candidate in scenes:
+                result.setdefault(candidate, []).append(name)
+                break
+    return result
+
+
 def area_regions(region_names: Iterable[str]) -> Dict[str, List[str]]:
     """Area key -> names of the regions that belong to it."""
     names = list(region_names)
-    result = {key: [n for n in names if n.split("_", 1)[0] == key] for key in AREA_KEYS}
-    result[ETERNITYS_END] = [n for n in ETERNITYS_END_REGIONS if n in names]
-    return result
+    return {key: [n for n in names if area_of(n) == key] for key in AREA_KEYS}
 
 
 def monster_item_name(monster: str) -> str:
@@ -153,10 +193,13 @@ def monster_item_name(monster: str) -> str:
 
 
 def monster_items_for_obstacle(obstacle: str) -> List[str]:
-    """Event item names of every monster whose ability clears `obstacle`."""
+    """Item names (monster events and egg items) that clear `obstacle`."""
     abilities = set(ability_data.abilities_for_obstacle(obstacle))
-    return sorted(
-        monster_item_name(name)
-        for name, info in ability_data.monsterlist.items()
-        if name not in UNCATCHABLE and abilities & set(info["ability"])
-    )
+    names = []
+    for name, info in ability_data.monsterlist.items():
+        if name in UNCATCHABLE or not abilities & set(info["ability"]):
+            continue
+        names.append(monster_item_name(name))
+        if name in EGG_ITEMS:
+            names.append(EGG_ITEMS[name])
+    return sorted(names)

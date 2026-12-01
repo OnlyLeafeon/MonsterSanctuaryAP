@@ -1,0 +1,56 @@
+# Monster Sanctuary Archipelago Setup Guide
+
+## Required software
+
+- [Monster Sanctuary](https://store.steampowered.com/app/814370/Monster_Sanctuary/) (Steam, PC)
+- [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (x64, version 5.4.x)
+- The Monster Sanctuary Archipelago mod: `MonsterSanctuaryAP.dll`,
+  `Archipelago.MultiClient.Net.dll`, `Newtonsoft.Json.dll` and `websocket-sharp.dll`
+- [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) and the
+  `monster_sanctuary.apworld` file, to generate games
+
+## Installing the mod
+
+1. Extract BepInEx into the Monster Sanctuary folder (the one containing
+   `Monster Sanctuary.exe`), then start the game once and close it so BepInEx
+   creates its folders.
+2. Copy all four mod DLLs into `BepInEx\plugins`. Use these exact files: the
+   game ships without `System.Numerics`, so other builds of Newtonsoft.Json fail
+   to load inside the game.
+
+## Generating a game
+
+1. Put `monster_sanctuary.apworld` in Archipelago's `custom_worlds` folder.
+2. Create a player YAML (the Archipelago launcher can generate a template) and
+   generate as usual.
+
+Notable options:
+
+- **Include Underworld / Include Forgotten World** (off by default): when off,
+  chests in that area keep their vanilla contents and are not locations. You
+  can still explore the area, and its monsters still count for logic.
+- **Type of Monster Randomization / Monster Grouping**: the world decides where
+  every monster appears and sends it to the game, so logic and the game agree.
+- **Goal**: only *mad lord* is available for now.
+
+## Connecting
+
+1. Start a new game (or load a save made for this seed).
+2. Click the Archipelago status box in the top-left corner and enter the host,
+   port, slot name and password. The in-game box is limited to 20 characters;
+   for a longer host name, set `HostName` (and optionally `SlotName` and
+   `Password`) in `BepInEx\config\com.slotlock.monstersanctuaryap.cfg` and the
+   prompts start from those values.
+3. Once connected, the status box shows your slot name.
+
+## Playing
+
+- Opening a chest that is a location sends it to the multiworld. If the item is
+  for another player, a message says who found what; your own items arrive like
+  normal treasure.
+- Received items are given while you are exploring, one popup at a time. Items
+  are tracked in your save file, so reconnecting never gives them twice.
+- Chests opened while disconnected are sent the next time you connect.
+- The map menu lists how many checks are left per area.
+- Beating the Mad Lord completes your goal.
+- The EXP multiplier (Options, Mods) defaults to 1x and is saved in the config.
