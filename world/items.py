@@ -167,6 +167,7 @@ item_table: list[ItemDef] = [
     ItemDef(69148, "Monster Bell", ItemClassification.filler, count=1),
     ItemDef(69149, "Dragon Lord", ItemClassification.useful, count=1),
     ItemDef(69150, "Mountain Path Key", ItemClassification.progression, count=1),
+    ItemDef(69151, "Warm Underwear", ItemClassification.progression, count=1),
 ]
 
 item_name_to_id = {item.name: item.id for item in item_table}

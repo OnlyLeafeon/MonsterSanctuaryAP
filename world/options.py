@@ -9,7 +9,7 @@ class Goal(Choice):
     mad lord and: defeat the mad lord after defeating your set amount of champions, has key of power given to you apon reaching requirement
     all champions: defeat all the champions, has key of power in the item pool
     """
-    diplay_name = "Goal"
+    display_name = "Goal"
     option_mad_lord = 0
     option_mad_lord_and = 1
     option_all_champions = 2
@@ -32,13 +32,13 @@ class RandomizeMonstersType(Choice):
     off: no monsters are randomized
     dynamic: monsters are randomized apon entering the room and reloading changes it
     vanilla rando: done like how it was done in the vanilla game
-    random: set per slot in each encounter 
+    per slot: set per slot in each encounter 
     """
     display_name = "Type of Monster Randomization"
     option_off = 0
     option_dynamic = 1
     option_vanilla_rando = 2
-    option_random = 3
+    option_per_slot = 3
     default = 0
 
 class RandomizeMonsterGrouping(Choice):
@@ -100,6 +100,8 @@ class MonsterSanctuaryOptions(PerGameCommonOptions):
     forgeche: ForgottenChecks
     remlore: LoreRemoval
     scouhint: ScoutHints
+    skillran: SkillTreeRando
+    eggdrop: AlwaysDropEgg
 
 
 option_groups = [

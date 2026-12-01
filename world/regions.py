@@ -611,16 +611,10 @@ def create_regions(world) -> dict:
     for name in region_names:
         regions[name] = create_region(name, player, multiworld)
 
-    # 6 sub-regions referenced only as connection *targets* in the source data,
-    # never defined as their own top-level region entry (an apparent gap/typo
-    # in the original world.json export). Created empty (no locations) so the
-    # connections referencing them don't crash region creation.
-    extra_region_names = [
-        "AncientWoods_Center6", "HorizonBeach_East2", "KeeperStronghold_ChampionChallenge",
-        "MagmaChamber_East3", "MysticalWorkshop_Center2_Lower", "StrongholdDungeon_Central5",
-    ]
-    for name in extra_region_names:
-        regions[name] = create_region(name, player, multiworld)
+    # The Champion Challenge room has no chests but is a real room reachable
+    # from the Keeper's Towers.
+    regions["KeeperStronghold_ChampionChallenge"] = create_region(
+        "KeeperStronghold_ChampionChallenge", player, multiworld)
 
     rf.connect(regions, 'Menu', 'MountainPath_North1', player),
     rf.connect(regions, 'MountainPath_North1', 'MountainPath_North2', player),
@@ -1121,7 +1115,7 @@ def create_regions(world) -> dict:
     rf.connect(regions, 'AncientWoods_WestDescent3', 'AncientWoods_DarkRoom2', player),
     rf.connect(regions, 'AncientWoods_WestDescent3', 'AncientWoods_DungeonEntrance', player),
     rf.connect(regions, 'AncientWoods_DungeonEntrance', 'AncientWoods_WestDescent3', player),
-    rf.connect(regions, 'AncientWoods_DungeonEntrance', 'StrongholdDungeon_Central5', player),
+    rf.connect(regions, 'AncientWoods_DungeonEntrance', 'StrongholdDungeon_Central5_Lower', player),
     rf.connect(regions, 'AncientWoods_DarkRoom2', 'AncientWoods_WestDescent3', player),
     rf.connect(regions, 'AncientWoods_Center1', 'AncientWoods_Center2', player),
     rf.connect(regions, 'AncientWoods_Center1', 'AncientWoods_Center3', player),
@@ -1143,7 +1137,7 @@ def create_regions(world) -> dict:
     rf.connect(regions, 'AncientWoods_Center7', 'AncientWoods_Center6_Upper', player, 'DJ | DL'),
     rf.connect(regions, 'AncientWoods_Center7', 'AncientWoods_East1', player),
     rf.connect(regions, 'AncientWoods_Center7', 'AncientWoods_South1', player),
-    rf.connect(regions, 'AncientWoods_North1', 'AncientWoods_Center6', player),
+    rf.connect(regions, 'AncientWoods_North1', 'AncientWoods_Center6_Lower', player),
     rf.connect(regions, 'AncientWoods_North1', 'AncientWoods_North4', player),
     rf.connect(regions, 'AncientWoods_North1', 'AncientWoods_North2', player),
     rf.connect(regions, 'AncientWoods_North2', 'AncientWoods_North1', player),
@@ -1229,7 +1223,7 @@ def create_regions(world) -> dict:
     rf.connect(regions, 'HorizonBeach_East2_Lower', 'HorizonBeach_East3_East', player, 'DJ | S'),
     rf.connect(regions, 'HorizonBeach_East2_Lower', 'HorizonBeach_EastHidden', player, 'NC'),
     rf.connect(regions, 'HorizonBeach_East2_Lower', 'HorizonBeach_East2_Middle', player, 'S'),
-    rf.connect(regions, 'HorizonBeach_East3_East', 'HorizonBeach_East2', player, 'SA'),
+    rf.connect(regions, 'HorizonBeach_East3_East', 'HorizonBeach_East2_Lower', player, 'SA'),
     rf.connect(regions, 'HorizonBeach_East3_East', 'HorizonBeach_East3_West', player),
     rf.connect(regions, 'HorizonBeach_East3_West', 'HorizonBeach_East3_East', player, 'SA'),
     rf.connect(regions, 'HorizonBeach_East3_West', 'HorizonBeach_Center6', player),
@@ -1406,7 +1400,7 @@ def create_regions(world) -> dict:
     rf.connect(regions, 'MagmaChamber_PuppyRoom', 'MagmaChamber_Center9_Middle', player),
     rf.connect(regions, 'MagmaChamber_CenterMagmaRoom', 'MagmaChamber_Center5', player),
     rf.connect(regions, 'MagmaChamber_TarPit', 'MagmaChamber_South5', player),
-    rf.connect(regions, 'MagmaChamber_GoblinTrader', 'MagmaChamber_East3', player),
+    rf.connect(regions, 'MagmaChamber_GoblinTrader', 'MagmaChamber_East3_Upper', player),
     rf.connect(regions, 'MagmaChamber_Champion', 'MagmaChamber_South5', player),
     rf.connect(regions, 'MagmaChamber_Champion2', 'MagmaChamber_South4_Upper', player),
     rf.connect(regions, 'MagmaChamber_Champion2', 'MagmaChamber_LegendaryKeeperRoom', player, 'BB'),
@@ -1531,7 +1525,7 @@ def create_regions(world) -> dict:
     rf.connect(regions, 'MysticalWorkshop_Center5_Middle', 'MysticalWorkshop_Center5_Upper', player, 'DJ & DLA'),
     rf.connect(regions, 'MysticalWorkshop_Center5_Upper', 'MysticalWorkshop_Center5_Middle', player),
     rf.connect(regions, 'MysticalWorkshop_Center5_Upper', 'MysticalWorkshop_Center7', player, 'DJ | TaA'),
-    rf.connect(regions, 'MysticalWorkshop_Center6', 'MysticalWorkshop_Center2_Lower', player, 'DJ | DL'),
+    rf.connect(regions, 'MysticalWorkshop_Center6', 'MysticalWorkshop_Center1_Lower', player, 'DJ | DL'),
     rf.connect(regions, 'MysticalWorkshop_Center6', 'MysticalWorkshop_GolemMerchant', player),
     rf.connect(regions, 'MysticalWorkshop_Center7', 'MysticalWorkshop_Center5_Upper', player),
     rf.connect(regions, 'MysticalWorkshop_Center8_Lower', 'MysticalWorkshop_Center5_Middle', player),
@@ -1815,5 +1809,11 @@ def create_regions(world) -> dict:
     rf.connect(regions, 'AbandonedTower_North9', 'AbandonedTower_Final', player),
     rf.connect(regions, 'AbandonedTower_NorthHidden', 'AbandonedTower_North8', player),
     rf.connect(regions, 'AbandonedTower_Final', 'AbandonedTower_North9', player),
+
+    # Return trips missing from the original export.
+    rf.connect(regions, 'KeeperStronghold_ChampionChallenge', 'KeeperStronghold_KeepersTowers', player)
+    rf.connect(regions, 'KeeperStronghold_EastStairwell', 'StrongholdDungeon_Entrance', player)
+    rf.connect(regions, 'BlueCave_South5', 'Underworld_Entrance', player)
+    rf.connect(regions, 'MagmaChamber_West7', 'BlobBurg_East1', player)
 
     return regions

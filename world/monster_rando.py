@@ -69,29 +69,6 @@ class DotNetRandom:
         """Replica of Next(minValue, maxValue) for ranges <= int.MaxValue."""
         return int(self._sample() * (max_value - min_value)) + min_value
 
-    def _sample(self) -> float:
-        inext = self._inext + 1
-        if inext >= 56:
-            inext = 1
-        inextp = self._inextp + 1
-        if inextp >= 56:
-            inextp = 1
-        num = self._sa[inext] - self._sa[inextp]
-        if num == self.MBIG:
-            num -= 1
-        if num < 0:
-            num += self.MBIG
-        self._sa[inext] = num
-        self._inext = inext
-        self._inextp = inextp
-        # Same double constant as System.Random.Sample().
-        return num * 4.6566128752457969e-10
-
-    def next_int(self, min_value: int, max_value: int) -> int:
-        """Replica of Next(minValue, maxValue) for ranges <= int.MaxValue."""
-        return int(self._sample() * (max_value - min_value)) + min_value
-
-
 
 def sort_key(name: str, monster_id: int):
     """Client ordering: name (ordinal) first, then Referenceable.ID.

@@ -1,13 +1,17 @@
 from typing import Any, Dict
 
 from BaseClasses import ItemClassification, Tutorial
+from Options import OptionError
 from worlds.AutoWorld import World, WebWorld
 
 from .items import MonsterSanctuaryItem, item_table, item_name_to_id, item_name_groups
 from .locations import MonsterSanctuaryLocation, location_table
-from .options import MonsterSanctuaryOptions, option_groups
+from .options import Goal, MonsterSanctuaryOptions, option_groups
 from .regions import create_regions as build_regions
 from .rules import set_rules as apply_rules, RuleFactory
+
+
+_item_by_name = {item.name: item for item in item_table}
 
 
 class MonsterSanctuaryWebWorld(WebWorld):
@@ -41,13 +45,18 @@ class MonsterSanctuaryWorld(World):
     item_name_to_id = item_name_to_id
     item_name_groups = item_name_groups
 
-    data_version = 1
-
     def generate_early(self) -> None:
+        if self.options.goal.value != Goal.option_mad_lord:
+            # Champion fights are not modelled as locations or events yet, so
+            # these goals cannot be checked for beatability.
+            raise OptionError(
+                f"Monster Sanctuary ({self.player_name}): goal "
+                f"'{self.options.goal.current_key}' is not implemented yet; use 'mad_lord'."
+            )
         RuleFactory.set_seed(self.multiworld.seed_name)
-  
+
     def create_item(self, name: str) -> MonsterSanctuaryItem:
-        item_def = next(item for item in item_table if item.name == name)
+        item_def = _item_by_name[name]
         return MonsterSanctuaryItem(item_def.name, item_def.classification, item_def.id, self.player)
 
     def create_items(self) -> None:
@@ -74,8 +83,18 @@ class MonsterSanctuaryWorld(World):
             region = regions[location_def.region]
             region.add_locations({location_def.name: location_def.id}, MonsterSanctuaryLocation)
 
+        # Goal: beat the Mad Lord at the top of the Abandoned Tower. Reaching the
+        # tower already requires the Key of Power (see regions.py).
+        final = regions["AbandonedTower_Final"]
+        mad_lord = MonsterSanctuaryLocation(self.player, "Defeat the Mad Lord", None, final)
+        mad_lord.place_locked_item(
+            MonsterSanctuaryItem("Victory", ItemClassification.progression, None, self.player)
+        )
+        final.locations.append(mad_lord)
+
     def set_rules(self) -> None:
         apply_rules(self)
+        self.multiworld.completion_condition[self.player] = lambda state: state.has("Victory", self.player)
 
     def fill_slot_data(self) -> Dict[str, Any]:
         return {
@@ -87,5 +106,7 @@ class MonsterSanctuaryWorld(World):
             "underche": self.options.underche.value,
             "forgeche": self.options.forgeche.value,
             "remlore": self.options.remlore.value,
-            "scouhint": self.options.scouhint.value
+            "scouhint": self.options.scouhint.value,
+            "skillran": self.options.skillran.value,
+            "eggdrop": self.options.eggdrop.value,
         }

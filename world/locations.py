@@ -27,7 +27,7 @@ location_table: list[LocationDef] = [
     LocationDef(4560011, '(MP) Wall Warp Room Chest', 'MountainPath_Center3'),
     LocationDef(4560012, '(MP) Platform Warp Room Chest', 'MountainPath_Center3'),
     LocationDef(4560013, '(MP) Warp Room Behind Vines (1)', 'MountainPath_Center3'),
-    LocationDef(4560037, '(MP) Warp Room Behind Vines (2)', 'MountainPath_Center3'),
+    LocationDef(4560014, '(MP) Warp Room Behind Vines (2)', 'MountainPath_Center3'),
     LocationDef(4560015, '(MP) East of Crystal Room - Ledge Chest', 'MountainPath_Center4'),
     LocationDef(4560016, '(MP) East of Crystal Room - Breakable Wall Chest', 'MountainPath_Center4'),
     LocationDef(4560017, '(MP) Catzerker Ledge Chest', 'MountainPath_Center5'),
