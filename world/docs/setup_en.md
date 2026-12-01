@@ -31,7 +31,12 @@ Notable options:
   can still explore the area, and its monsters still count for logic.
 - **Type of Monster Randomization / Monster Grouping**: the world decides where
   every monster appears and sends it to the game, so logic and the game agree.
-- **Goal**: only *mad lord* is available for now.
+- **Goal**:
+  - *mad lord*: beat the Mad Lord; the Key of Power is somewhere in the multiworld.
+  - *mad lord and*: beat the Mad Lord; the mod gives you the Key of Power once you
+    have beaten the set number of champions (1-26).
+  - *all champions*: beat all 26 champions. The Mad Lord, the Eternity's End
+    familiars and the secret Dark Catzerker do not count.
 
 ## Connecting
 
@@ -52,5 +57,6 @@ Notable options:
   are tracked in your save file, so reconnecting never gives them twice.
 - Chests opened while disconnected are sent the next time you connect.
 - The map menu lists how many checks are left per area.
-- Beating the Mad Lord completes your goal.
+- Beating the Mad Lord (or, for *all champions*, the last champion) completes
+  your goal. Champion progress is read from your save, so it also counts offline.
 - The EXP multiplier (Options, Mods) defaults to 1x and is saved in the config.

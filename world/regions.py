@@ -1908,9 +1908,10 @@ def create_regions(world) -> dict:
     rf.connect(regions, 'MysticalWorkshop_West3_Access', 'MysticalWorkshop_West3', player)
     rf.connect(regions, 'MysticalWorkshop_West3', 'MysticalWorkshop_West3_Access', player)
     rf.connect(regions, 'SunPalace_South1_Upper', 'SunPalace_South1_Lower', player)
-    # The roof chest had no way up; assume the strictest flying requirement.
-    rf.connect(regions, 'Underworld_WestCatacomb9_ExteriorEast', 'Underworld_WestCatacomb9_Roof', player, 'DJ & DLA')
-    rf.connect(regions, 'Underworld_WestCatacomb9_ExteriorWest', 'Underworld_WestCatacomb9_Roof', player, 'DJ & DLA')
+    # The roof had no way up in the export; the sheet lists its chest with no
+    # requirement, so the climb from either side needs nothing extra.
+    rf.connect(regions, 'Underworld_WestCatacomb9_ExteriorEast', 'Underworld_WestCatacomb9_Roof', player)
+    rf.connect(regions, 'Underworld_WestCatacomb9_ExteriorWest', 'Underworld_WestCatacomb9_Roof', player)
 
     # Return trips missing from the original export.
     rf.connect(regions, 'KeeperStronghold_ChampionChallenge', 'KeeperStronghold_KeepersTowers', player)

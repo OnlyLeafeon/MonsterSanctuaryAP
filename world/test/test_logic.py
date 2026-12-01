@@ -109,15 +109,43 @@ class TestRandomSpectral(_Randomized):
     grouping = 6
 
 
-class TestUnimplementedGoal(MonsterSanctuaryTestBase):
+class TestMadLordAndChampions(MonsterSanctuaryTestBase):
+    options = {"goal": "mad_lord_and", "champreq": 12}
+
+    def test_key_of_power_comes_from_champions(self) -> None:
+        self.assertNotIn("Key of Power", [i.name for i in self.multiworld.itempool if i.player == self.player])
+        event = self.multiworld.get_location("Defeat 12 Champions", self.player)
+        self.assertEqual(event.item.name, "Key of Power")
+        self.assertEqual(self.world.fill_slot_data()["champreq"], 12)
+        self.assertEqual(len(self.world.fill_slot_data()["champions"]), 26)
+
+
+class TestAllChampions(MonsterSanctuaryTestBase):
+    options = {"goal": "all_champions"}
+
+    def test_goal_needs_every_champion(self) -> None:
+        from BaseClasses import CollectionState
+        from ..champions import CHAMPIONS, CHAMPION_EVENT
+        state = CollectionState(self.multiworld)
+        for item in self.multiworld.itempool:
+            if item.player == self.player:
+                state.collect(item, True)
+        state.sweep_for_advancements()
+        self.assertEqual(state.count(CHAMPION_EVENT, self.player), len(CHAMPIONS))
+        self.assertTrue(self.multiworld.can_beat_game(state))
+        state.remove(next(loc.item for loc in self.multiworld.get_locations(self.player) if loc.name == "Defeat Draconoir"))
+        self.assertFalse(self.multiworld.can_beat_game(state))
+
+
+class TestBlobBurgNeedsMonuments(MonsterSanctuaryTestBase):
     run_default_tests = False
 
-    def test_champion_goals_rejected(self) -> None:
-        from Options import OptionError
-        for goal in (1, 2):
-            self.world.options.goal.value = goal
-            with self.assertRaises(OptionError):
-                self.world.generate_early()
+    def test_entry(self) -> None:
+        entry = self.multiworld.get_entrance("MagmaChamber_West7 -> BlobBurg_East1", self.player)
+        self.collect_all_but(["Blob Key"])
+        self.assertFalse(entry.can_reach(self.multiworld.state))
+        self.collect_by_name("Blob Key")
+        self.assertTrue(entry.can_reach(self.multiworld.state))
 
 
 def _location_areas(test) -> set:

@@ -6,6 +6,7 @@ from typing import Callable, Dict, Tuple
 from worlds.generic.Rules import add_rule, set_rule
 
 from .monster_logic import monster_items_for_obstacle
+from .sheet_logic import sheet_logic
 
 Rule = Callable[[object], bool]
 
@@ -31,6 +32,7 @@ class RuleFactory:
         "KOP1": ("Key of Power", 1),
         "BK1": ("Blob Key", 1),
         "ST5": ("Sanctuary Token", 5),
+        "BM3": ("Blob Monument Activated", 3),
     }
 
     obstacle_table = {
@@ -403,7 +405,48 @@ location_logic: dict[str, str] = {
     '(BB) West Room - Morph Ball Chest': 'NC & (DJ | S)',
     '(BB) Worm Room - Lower Chest': 'DJ | DL | S',
     '(BB) Worm Room - Upper Chest': 'IP & DJ',
+    # Chests added from the community sheet
+    '(AT) Final - Reward Box Chest': 'BW',
+    '(AW) South 1 - Hide Chest': 'BW',
+    '(AW) South Hidden 1 - Gold Chest': 'BW & DLA',
+    '(AW) West 6 - Iron Chest': 'DL',
+    '(BC) North Fork - Cape Chest': 'DJ',
+    '(BC) West Waters 5 - Diadem Chest': 'DR | DJ & DL',
+    '(BC) West Waters Hidden - Shift Stone Chest': 'SA',
+    '(BC) West Waters Hidden - Crystal Shard Chest': 'SA',
+    '(FW) Caves 12 - Torch Chest': 'TaA',
+    '(FW) Caves 4 - Silk Chest': 'GA',
+    '(FW) Tar Pits 4 - Craft Box Chest': 'DBA & BW & Ta',
+    '(FW) Waters 1 - Silver Chest': 'MW',
+    '(HB) Center 3 - Big Potion Chest': 'BW',
+    '(HB) East 2 - Shell Chest': 'S & DL',
+    '(SNP) East 4 - Corn Chest': 'DLA',
+    '(SNP) East Dark - Carrot Chest': 'WU & DR & DL',
+    '(SNP) East Dark - Claws Chest': 'WU & DR & DL',
+    '(SNP) East Mountain 5 - Helmet Chest': 'DL & BW',
+    '(SNP) Sun Palace Entrance - Verdant Gem Chest': 'BW & EO',
+    '(SNP) West Mountain 7 - Crimson Gem Chest': 'DL & BW',
+    '(SNP) West Mountain 7 - Gold Chest': 'IP',
+    '(SD) Central 1 - Iron Chest': 'HB & BW & DL',
 }
+
+
+# Added chests in rooms split into several regions: which part a chest is in
+# is not known, so logic requires every part of the room.
+room_wide_locations: dict[str, list[str]] = {
+    '(AW) South 1 - Hide Chest': ['AncientWoods_South1', 'AncientWoods_South1_Lower'],
+    '(AW) South Hidden 1 - Gold Chest': ['AncientWoods_SouthHidden1_East', 'AncientWoods_SouthHidden1_West'],
+    '(BC) North Fork - Cape Chest': ['BlueCave_NorthFork_Lower', 'BlueCave_NorthFork_Upper', 'BlueCave_NorthFork_West'],
+    '(FW) Waters 1 - Silver Chest': ['ForgottenWorld_Waters1_Lower', 'ForgottenWorld_Waters1_Middle', 'ForgottenWorld_Waters1_Upper'],
+    '(HB) East 2 - Shell Chest': ['HorizonBeach_East2_Lower', 'HorizonBeach_East2_Middle', 'HorizonBeach_East2_Middle_Ledge', 'HorizonBeach_East2_Upper'],
+    '(MC) South 4 - Needle Chest': ['MagmaChamber_South4_Lower', 'MagmaChamber_South4_Upper'],
+    '(SNP) East 4 - Corn Chest': ['SnowyPeaks_East4_Lower', 'SnowyPeaks_East4_Middle', 'SnowyPeaks_East4_Upper'],
+    '(SNP) Sun Palace Entrance - Verdant Gem Chest': ['SnowyPeaks_SunPalaceEntrance', 'SnowyPeaks_SunPalaceEntrance_Access'],
+}
+
+# Chests only reachable after the final boss: they need the goal and are
+# excluded from holding progression.
+after_goal_locations: list[str] = ['(AT) Final - Reward Box Chest']
 
 
 # Area requirements from the community chest / requirements spreadsheet.
@@ -414,7 +457,8 @@ entry_requirements: dict[str, str] = {
     "MagmaChamber": "M",
     "Underworld": "ST5",
     "AbandonedTower": "KOP1",
-    "BlobBurg": "BK1",
+    "BlobBurg": "BK1 & BM3",          # Blob Key + all three Blob monuments
+    "ForgottenWorld": "MW",           # entered through a magic wall (the Bard)
 }
 # "Required for all checks" notes go on the area's chests only: monsters met on
 # the way (e.g. Horizon Beach's swimmers) must stay catchable without them.
@@ -450,3 +494,20 @@ def set_rules(world) -> None:
     for location_name, logic in location_logic.items():
         if location_name in existing:  # areas can be left out by options
             rf.set_location_rule(multiworld.get_location(location_name, player), player, logic)
+
+    # Community sheet requirements on top (stricter only).
+    for location_name, logic in sheet_logic.items():
+        if location_name in existing:
+            add_rule(multiworld.get_location(location_name, player), rf.build_rule(logic, player))
+
+    for location_name, parts in room_wide_locations.items():
+        if location_name in existing:
+            add_rule(multiworld.get_location(location_name, player),
+                     lambda state, parts=parts: all(state.can_reach_region(p, player) for p in parts))
+
+    from BaseClasses import LocationProgressType
+    for location_name in after_goal_locations:
+        if location_name in existing:
+            location = multiworld.get_location(location_name, player)
+            add_rule(location, lambda state: state.has("Victory", player))
+            location.progress_type = LocationProgressType.EXCLUDED

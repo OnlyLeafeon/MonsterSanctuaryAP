@@ -7,13 +7,16 @@ encounters, the starting familiar choice and monster skill trees are randomized.
 
 ## Which items can be in another player's world?
 
-Keys (area keys, Key of Power, Blob Key), Double Jump Boots, Warm Underwear,
+Keys (area keys, Key of Power, Blob Key; Blob Burg also needs the three Blob
+monuments activated), Double Jump Boots, Warm Underwear,
 Sanctuary Tokens, the Bard Egg, equipment, consumables, crafting materials and
 gold.
 
 ## What is the goal?
 
-Defeat the Mad Lord at the top of the Abandoned Tower.
+Depending on the options: defeat the Mad Lord at the top of the Abandoned Tower
+(optionally only after beating a number of champions, which earns the Key of
+Power), or defeat all 26 champions.
 
 ## How does logic handle exploration abilities?
 

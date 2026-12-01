@@ -16,6 +16,19 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
         private const string GoalKey = "AP_GoalReached";
         private const string AppliedKeyPrefix = "AP_ItemsApplied_";
         private const string VanillaAreaPrefix = "AP_VanillaArea_";
+        private const string GoalTypeKey = "AP_GoalType";              // stored as goal + 1 (0 = unknown)
+        private const string ChampionsRequiredKey = "AP_ChampionsRequired";
+        private const string KeyOfPowerGivenKey = "AP_KeyOfPowerGiven";
+
+        // The 26 counted champion fights (same list as the world's champions.py);
+        // slot data overrides it when connected.
+        private static readonly string[] DefaultChampions =
+        {
+            "Raduga", "Goblin King", "Brutus", "King Blob", "Minitaur", "Specter", "Ascendant", "Dracomer",
+            "Terradrile", "Elderjel", "Vodinoy", "Asura", "Gryphonix", "Monk", "Steam Golem", "Goblin Pilot",
+            "Vertraag", "Akhlut", "Dracozul", "Beetloid", "Aazerach", "Qilin", "Diavola", "Kanko", "Spinner", "Draconoir",
+        };
+        private static float _nextChampionCheck;
 
         private static readonly Regex GoldPattern = new(@"^(\d+) G$");
         private static readonly Dictionary<string, string> Aliases = new()
@@ -40,9 +53,61 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
 
         private static string AppliedKey => AppliedKeyPrefix + ApState.Seed + "_" + ApState.Slot;
 
+        /// <summary>Goal of this save: from slot data when connected, else as stored in the save (-1 unknown).</summary>
+        public static int GoalType => ApState.Authenticated ? ApState.Goal : (InGame ? ProgressManager.Instance.GetInt(GoalTypeKey) - 1 : -1);
+
+        public static IList<string> ChampionList => ApState.Authenticated && ApState.Champions.Count > 0 ? (IList<string>)ApState.Champions : DefaultChampions;
+
+        /// <summary>How many of the counted champions this save has beaten.</summary>
+        public static int ChampionsDefeated()
+        {
+            int count = 0;
+            foreach (string name in ChampionList)
+            {
+                var prefab = MonsterRandomizer.FindPrefab(name);
+                var monster = prefab != null ? prefab.GetComponent<Monster>() : null;
+                if (monster != null && ProgressManager.Instance.WasChampionKilled(monster)) count++;
+            }
+            return count;
+        }
+
+        // Champion goals work offline too: everything needed is stored in the save.
+        private static void CheckChampions()
+        {
+            if (!IsArchipelagoSave || UnityEngine.Time.unscaledTime < _nextChampionCheck) return;
+            _nextChampionCheck = UnityEngine.Time.unscaledTime + 1f;
+
+            int goal = GoalType;
+            if (goal != 1 && goal != 2) return;
+            int defeated = ChampionsDefeated();
+
+            if (goal == 1 && !ProgressManager.Instance.GetBool(KeyOfPowerGivenKey))
+            {
+                int required = ApState.Authenticated ? ApState.ChampionsRequired : ProgressManager.Instance.GetInt(ChampionsRequiredKey);
+                if (required > 0 && defeated >= required && GameStateManager.Instance != null && GameStateManager.Instance.IsExploring() &&
+                    !(UIController.Instance?.PopupController?.IsOpen ?? true))
+                {
+                    ProgressManager.Instance.SetBool(KeyOfPowerGivenKey, true, false);
+                    Grant("Key of Power", showPopup: true);
+                    MonsterSanctuaryAPPlugin.Log.LogInfo($"[AP] {defeated} champions defeated: Key of Power given");
+                }
+            }
+            else if (goal == 2 && defeated >= ChampionList.Count && !ProgressManager.Instance.GetBool(GoalKey))
+            {
+                MonsterSanctuaryAPPlugin.Log.LogInfo($"[AP] All {defeated} champions defeated: goal reached");
+                ReachedGoal();
+            }
+        }
+
         public static void Tick()
         {
+            if (InGame) CheckChampions();
             if (!ApState.Authenticated || !InGame) return;
+
+            if (ProgressManager.Instance.GetInt(GoalTypeKey) != ApState.Goal + 1)
+                ProgressManager.Instance.SetInt(GoalTypeKey, ApState.Goal + 1);
+            if (ProgressManager.Instance.GetInt(ChampionsRequiredKey) != ApState.ChampionsRequired)
+                ProgressManager.Instance.SetInt(ChampionsRequiredKey, ApState.ChampionsRequired);
 
             if (!ProgressManager.Instance.GetBool(SaveMarker))
                 ProgressManager.Instance.SetBool(SaveMarker, true, false);

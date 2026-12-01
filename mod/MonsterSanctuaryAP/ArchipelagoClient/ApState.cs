@@ -49,6 +49,12 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
 
         public static bool SkillTreeRando { get; private set; }
 
+        // Goal from slot data: 0 = Mad Lord, 1 = Mad Lord after N champions
+        // (Key of Power given at N), 2 = all champions.
+        public static int Goal { get; private set; }
+        public static int ChampionsRequired { get; private set; }
+        public static List<string> Champions { get; private set; } = new();
+
         // This slot's locations (options can leave whole areas out).
         private static HashSet<long> _slotLocations = new();
 
@@ -79,6 +85,11 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                 ? JArray.FromObject(starters).ToObject<List<string>>()
                 : new List<string>();
             SkillTreeRando = SlotData.TryGetValue("skillran", out var skill) && Convert.ToInt32(skill) != 0;
+            Goal = SlotData.TryGetValue("goal", out var goal) ? Convert.ToInt32(goal) : 0;
+            ChampionsRequired = SlotData.TryGetValue("champreq", out var req) ? Convert.ToInt32(req) : 0;
+            Champions = SlotData.TryGetValue("champions", out var champs) && champs != null
+                ? JArray.FromObject(champs).ToObject<List<string>>()
+                : new List<string>();
             VanillaAreas = new List<string>();
             if (SlotData.TryGetValue("underche", out var under) && Convert.ToInt32(under) == 0) VanillaAreas.Add("Underworld");
             if (SlotData.TryGetValue("forgeche", out var forgotten) && Convert.ToInt32(forgotten) == 0) VanillaAreas.Add("ForgottenWorld");

@@ -22,6 +22,8 @@ from . import ability_data
 
 ENCOUNTERS: Dict[str, Dict[str, List[str]]] = json.loads(
     pkgutil.get_data(__name__, "data/encounters.json").decode("utf-8"))
+# Every room (scene) in the game, from WorldData.Maps.
+ROOMS = set(json.loads(pkgutil.get_data(__name__, "data/rooms.json").decode("utf-8")))
 
 # Area keys are the room-name prefixes used by regions.py and by the game's
 # scene names (e.g. "MountainPath_North3" -> "MountainPath"). Keeper Stronghold
@@ -170,7 +172,7 @@ def pick_starters(rng: Random) -> List[str]:
 def scene_regions(region_names: Iterable[str]) -> Dict[str, List[str]]:
     """Room (scene) -> logic regions that are that room or a part of it."""
     names = sorted(region_names)
-    scenes = set(ENCOUNTERS) | {name.rsplit("_", 1)[0] for name in names}
+    scenes = ROOMS | set(ENCOUNTERS)
     result: Dict[str, List[str]] = {}
     for name in names:
         parts = name.split("_")

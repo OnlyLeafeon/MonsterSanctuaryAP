@@ -5,9 +5,11 @@ from Options import Choice, OptionGroup, PerGameCommonOptions, Range, Toggle, Op
 class Goal(Choice):
     """
     What will your goal be
-    mad lord: defeat the mad lord at the top of the abandoned tower, has key of power in the item pool
-    mad lord and: defeat the mad lord after defeating your set amount of champions, has key of power given to you apon reaching requirement
-    all champions: defeat all the champions, has key of power in the item pool
+    mad lord: defeat the Mad Lord at the top of the Abandoned Tower; the Key of Power is in the item pool
+    mad lord and: defeat the Mad Lord; the Key of Power is given to you once you have defeated
+        the number of champions set below
+    all champions: defeat all 26 champions (the Mad Lord, Eternity's End and the secret
+        Dark Catzerker do not count); the Key of Power is in the item pool
     """
     display_name = "Goal"
     option_mad_lord = 0

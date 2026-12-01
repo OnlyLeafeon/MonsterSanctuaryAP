@@ -68,6 +68,7 @@ namespace MonsterSanctuaryAP
         {
             if (GameController.Instance == null) return;
             if (!ApState.Authenticated && !ItemGranter.IsArchipelagoSave) return;
+            if (ItemGranter.GoalType == 2) return;   // "all champions": the Mad Lord is not the goal
             MonsterSanctuaryAPPlugin.Log.LogInfo("[AP] Mad Lord defeated: goal reached");
             ItemGranter.ReachedGoal();
         }

@@ -1,13 +1,13 @@
 from typing import Any, Dict, List
 
 from BaseClasses import ItemClassification, Tutorial
-from Options import OptionError
 from worlds.AutoWorld import World, WebWorld
 
 from .items import MonsterSanctuaryItem, item_table, item_name_to_id, item_name_groups
 from .locations import MonsterSanctuaryLocation, location_table
 from .monster_logic import (GIFT_EGGS, area_regions, build_monster_map, monster_item_name, monster_rooms,
                             pick_starters, scene_regions)
+from .champions import BLOB_MONUMENTS, CHAMPION_EVENT, CHAMPIONS, MONUMENT_EVENT
 from .options import Goal, MonsterSanctuaryOptions, RandomizeMonstersType, option_groups
 from .regions import create_regions as build_regions
 from .rules import set_rules as apply_rules
@@ -51,14 +51,6 @@ class MonsterSanctuaryWorld(World):
     item_name_groups = item_name_groups
 
     def generate_early(self) -> None:
-        if self.options.goal.value != Goal.option_mad_lord:
-            # Champion fights are not modelled as locations or events yet, so
-            # these goals cannot be checked for beatability.
-            raise OptionError(
-                f"Monster Sanctuary ({self.player_name}): goal "
-                f"'{self.options.goal.current_key}' is not implemented yet; use 'mad_lord'."
-            )
-
         # Where every monster appears. Sent to the client in slot data, so the
         # game uses exactly the placement that logic was built on.
         self.monster_map = {}
@@ -80,9 +72,12 @@ class MonsterSanctuaryWorld(World):
         return areas
 
     def create_items(self) -> None:
+        # "Mad lord and" champions: the Key of Power is given by the client once
+        # enough champions are beaten (an event in logic), not found in a chest.
+        skipped = {"Key of Power"} if self.options.goal.value == Goal.option_mad_lord_and else set()
         item_pool = []
         for item_def in item_table:
-            if item_def.classification == ItemClassification.filler:
+            if item_def.classification == ItemClassification.filler or item_def.name in skipped:
                 continue
             for _ in range(item_def.count):
                 item_pool.append(self.create_item(item_def.name))
@@ -144,6 +139,36 @@ class MonsterSanctuaryWorld(World):
                 monster_item_name(monster), ItemClassification.progression, None, self.player))
             regions["Menu"].locations.append(event)
 
+        # Champion fights: one event each, in the fight's room.
+        for room, champion in CHAMPIONS:
+            targets = regions_of_room.get(room, [])
+            assert targets, f"no region for champion room {room}"
+            event = MonsterSanctuaryLocation(self.player, f"Defeat {champion}", None, anchor)
+            event.access_rule = (
+                lambda state, targets=targets: any(state.can_reach_region(t, self.player) for t in targets)
+            )
+            event.place_locked_item(MonsterSanctuaryItem(CHAMPION_EVENT, ItemClassification.progression, None, self.player))
+            anchor.locations.append(event)
+
+        # Blob monuments (need the Blob Key): all three open Blob Burg.
+        for room, colour in BLOB_MONUMENTS:
+            targets = regions_of_room[room]
+            event = MonsterSanctuaryLocation(self.player, f"Activate {colour} Blob Monument", None, anchor)
+            event.access_rule = (
+                lambda state, targets=targets: state.has("Blob Key", self.player)
+                and any(state.can_reach_region(t, self.player) for t in targets)
+            )
+            event.place_locked_item(MonsterSanctuaryItem(MONUMENT_EVENT, ItemClassification.progression, None, self.player))
+            anchor.locations.append(event)
+
+        if self.options.goal.value == Goal.option_mad_lord_and:
+            # The client hands over the Key of Power at the champion threshold.
+            needed = self.champions_required()
+            event = MonsterSanctuaryLocation(self.player, f"Defeat {needed} Champions", None, anchor)
+            event.access_rule = lambda state: state.has(CHAMPION_EVENT, self.player, needed)
+            event.place_locked_item(MonsterSanctuaryItem("Key of Power", ItemClassification.progression, None, self.player))
+            anchor.locations.append(event)
+
         # Goal: beat the Mad Lord at the top of the Abandoned Tower. Reaching the
         # tower already requires the Key of Power (see regions.py).
         final = regions["AbandonedTower_Final"]
@@ -155,12 +180,21 @@ class MonsterSanctuaryWorld(World):
 
     def set_rules(self) -> None:
         apply_rules(self)
-        self.multiworld.completion_condition[self.player] = lambda state: state.has("Victory", self.player)
+        if self.options.goal.value == Goal.option_all_champions:
+            total = len(CHAMPIONS)
+            self.multiworld.completion_condition[self.player] = lambda state: state.has(CHAMPION_EVENT, self.player, total)
+        else:
+            self.multiworld.completion_condition[self.player] = lambda state: state.has("Victory", self.player)
+
+    def champions_required(self) -> int:
+        return min(self.options.champreq.value, len(CHAMPIONS))
 
     def fill_slot_data(self) -> Dict[str, Any]:
         return {
             "goal": self.options.goal.value,
-            "champreq": self.options.champreq.value,
+            "champreq": self.champions_required(),
+            # The champion of each counted fight, as the game names it.
+            "champions": [champion for _, champion in CHAMPIONS],
             "startran": self.options.startran.value,
             "monrantyp": self.options.monrantyp.value,
             "monrangrp": self.options.monrangrp.value,

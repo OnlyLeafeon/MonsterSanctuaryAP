@@ -99,7 +99,8 @@
       "7": "4580004",
       "4": "4580005",
       "12": "4580006",
-      "11": "4580007"
+      "11": "4580007",
+      "10": "4580037"
     },
     "BlueCave_West1": {
       "0": "4580008",
@@ -165,6 +166,13 @@
     "BlueCave_WestWaters7": {
       "2": "4580035",
       "6": "4580036"
+    },
+    "BlueCave_WestWaters5": {
+      "0": "4580038"
+    },
+    "BlueCave_WestWatersHidden": {
+      "0": "4580039",
+      "1": "4580040"
     }
   },
   "StrongholdDungeon": {
@@ -246,6 +254,9 @@
     "StrongholdDungeon_Library2": {
       "1": "4590032",
       "2": "4590033"
+    },
+    "StrongholdDungeon_Central1": {
+      "19": "4590034"
     }
   },
   "AncientWoods": {
@@ -253,10 +264,12 @@
       "12": "4600001"
     },
     "AncientWoods_SouthHidden1": {
-      "3": "4600002"
+      "3": "4600002",
+      "8": "4600039"
     },
     "AncientWoods_West6": {
-      "6": "4600003"
+      "6": "4600003",
+      "7": "4600040"
     },
     "AncientWoods_WestHidden2": {
       "0": "4600004"
@@ -341,6 +354,9 @@
     },
     "AncientWoods_WestDescent": {
       "12": "4600037"
+    },
+    "AncientWoods_South1": {
+      "6": "4600038"
     }
   },
   "SnowyPeaks": {
@@ -355,7 +371,8 @@
       "9": "4610006"
     },
     "SnowyPeaks_East4": {
-      "5": "4610007"
+      "5": "4610007",
+      "9": "4610040"
     },
     "SnowyPeaks_East5": {
       "17": "4610008"
@@ -380,7 +397,9 @@
       "8": "4610017"
     },
     "SnowyPeaks_WestMountain7": {
-      "6": "4610018"
+      "6": "4610018",
+      "7": "4610045",
+      "8": "4610046"
     },
     "SnowyPeaks_WestMountainSecret": {
       "2": "4610019"
@@ -393,7 +412,8 @@
       "5": "4610022"
     },
     "SnowyPeaks_EastMountain5": {
-      "10": "4610023"
+      "10": "4610023",
+      "9": "4610043"
     },
     "SnowyPeaks_EastMountain3": {
       "24": "4610024",
@@ -428,6 +448,13 @@
     },
     "SnowyPeaks_WestDark": {
       "3": "4610039"
+    },
+    "SnowyPeaks_EastDark": {
+      "8": "4610041",
+      "9": "4610042"
+    },
+    "SnowyPeaks_SunPalaceEntrance": {
+      "5": "4610044"
     }
   },
   "SunPalace": {
@@ -495,6 +522,9 @@
     },
     "SunPalace_WestSewersSecret2": {
       "0": "4620031"
+    },
+    "SunPalace_EastSewers2": {
+      "6": "4620032"
     }
   },
   "MagmaChamber": {
@@ -593,6 +623,9 @@
     "MagmaChamber_Center11": {
       "15": "4630037",
       "17": "4630038"
+    },
+    "MagmaChamber_South4": {
+      "7": "4630039"
     }
   },
   "ForgottenWorld": {
@@ -631,7 +664,8 @@
       "1": "4640014"
     },
     "ForgottenWorld_TarPits4": {
-      "5": "4640015"
+      "5": "4640015",
+      "1": "4640061"
     },
     "ForgottenWorld_TarPits8": {
       "0": "4640016"
@@ -647,7 +681,8 @@
       "14": "4640020"
     },
     "ForgottenWorld_Waters1": {
-      "5": "4640021"
+      "5": "4640021",
+      "7": "4640062"
     },
     "ForgottenWorld_Waters2": {
       "4": "4640022",
@@ -727,6 +762,12 @@
     },
     "ForgottenWorld_WatersHidden": {
       "11": "4640058"
+    },
+    "ForgottenWorld_Caves12": {
+      "0": "4640059"
+    },
+    "ForgottenWorld_Caves4": {
+      "0": "4640060"
     }
   },
   "HorizonBeach": {
@@ -775,7 +816,8 @@
       "5": "4650018"
     },
     "HorizonBeach_Center3": {
-      "5": "4650019"
+      "5": "4650019",
+      "1": "4650039"
     },
     "HorizonBeach_Center4": {
       "4": "4650020",
@@ -796,7 +838,8 @@
       "57": "4650027",
       "53": "4650028",
       "58": "4650029",
-      "55": "4650030"
+      "55": "4650030",
+      "54": "4650041"
     },
     "HorizonBeach_Fisher": {
       "2": "4650031"
@@ -817,6 +860,9 @@
     },
     "HorizonBeach_Pit": {
       "2": "4650038"
+    },
+    "HorizonBeach_East1": {
+      "0": "4650040"
     }
   },
   "Underworld": {
@@ -1037,6 +1083,9 @@
     },
     "AbandonedTower_SouthHidden1": {
       "1": "4680028"
+    },
+    "AbandonedTower_Final": {
+      "5": "4680029"
     }
   },
   "BlobBurg": {
