@@ -1,15 +1,23 @@
 from __future__ import annotations
 
 import ast
-from typing import Callable
+from typing import Callable, Dict, Tuple
 
 from worlds.generic.Rules import add_rule, set_rule
 
-from . import ability_data
-from .monster_rando import randomize_monsters
+from .monster_logic import monster_items_for_obstacle
+
+Rule = Callable[[object], bool]
 
 
 class RuleFactory:
+    """Turns the compact logic strings ("DJ | BW & S") into access rules.
+
+    Item tokens check for items; obstacle tokens check for any obtained monster
+    (an event item, see monster_logic.py) whose exploration ability clears the
+    obstacle.
+    """
+
     item_table = {
         "DJ": "Double Jump Boots",
         "WU": "Warm Underwear",
@@ -21,6 +29,8 @@ class RuleFactory:
         "SDK1": ("Stronghold Dungeon Key", 1), "SDK2": ("Stronghold Dungeon Key", 2),
         "UWK1": ("Underworld Key", 1),
         "KOP1": ("Key of Power", 1),
+        "BK1": ("Blob Key", 1),
+        "ST5": ("Sanctuary Token", 5),
     }
 
     obstacle_table = {
@@ -49,86 +59,50 @@ class RuleFactory:
         "I": "Intangiblity",
     }
 
-    _seed: str = ""
-    _mapping_cache: dict[str, dict] = {}
-    _abilities_cache: dict[tuple[str, str], set] = {}
+    _cache: Dict[Tuple[str, int], Rule] = {}
 
     @classmethod
-    def set_seed(cls, seed: str) -> None:
-        cls._seed = seed
+    def _token_rule(cls, token: str, player: int) -> Rule:
+        if token in cls.item_table:
+            entry = cls.item_table[token]
+            item_name, count = entry if isinstance(entry, tuple) else (entry, 1)
+            return lambda state: state.has(item_name, player, count)
+        if token in cls.obstacle_table:
+            monsters = monster_items_for_obstacle(cls.obstacle_table[token])
+            return lambda state: state.has_any(monsters, player)
+        raise KeyError(f"Unknown logic token: {token}")
 
     @classmethod
-    def _monster_mapping(cls) -> dict:
-        mapping = cls._mapping_cache.get(cls._seed)
-        if mapping is None:
-            mapping = randomize_monsters(cls._seed, ability_data.monsterlist.keys())
-            cls._mapping_cache[cls._seed] = mapping
-        return mapping
+    def _compile(cls, node: ast.AST, player: int) -> Rule:
+        if isinstance(node, ast.BoolOp):
+            parts = [cls._compile(v, player) for v in node.values]
+            if isinstance(node.op, ast.And):
+                return lambda state: all(part(state) for part in parts)
+            return lambda state: any(part(state) for part in parts)
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            inner = cls._compile(node.operand, player)
+            return lambda state: not inner(state)
+        if isinstance(node, ast.Name):
+            return cls._token_rule(node.id, player)
+        raise TypeError(f"Unsupported logic node: {ast.dump(node)}")
 
     @classmethod
-    def _abilities_in_zone(cls, zone: str) -> set:
-        key = (cls._seed, zone)
-        abilities = cls._abilities_cache.get(key)
-        if abilities is None:
-            abilities = ability_data.abilities_available_in_region(zone, cls._monster_mapping())
-            cls._abilities_cache[key] = abilities
-        return abilities
-
-    @staticmethod
-    def _zone_of(region_name: str) -> str:
-        return region_name.split("_", 1)[0]
-
-    @classmethod
-    def build_rule(cls, logic: "str | None", player: int, zone: "str | None" = None) -> Callable:
+    def build_rule(cls, logic: "str | None", player: int) -> Rule:
         if not logic:
             return lambda state: True
-
-        expr = (
-            logic.replace("&", " and ")
-            .replace("|", " or ")
-            .replace("!", " not ")
-        )
-
-        tree = ast.parse(expr, mode="eval")
-
-        def eval_node(node, state):
-            if isinstance(node, ast.BoolOp):
-                values = [eval_node(v, state) for v in node.values]
-                if isinstance(node.op, ast.And):
-                    return all(values)
-                if isinstance(node.op, ast.Or):
-                    return any(values)
-            elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
-                return not eval_node(node.operand, state)
-            elif isinstance(node, ast.Name):
-                token = node.id
-
-                if token in cls.item_table:
-                    entry = cls.item_table[token]
-                    item_name, count = entry if isinstance(entry, tuple) else (entry, 1)
-                    return state.has(item_name, player, count)
-
-                if token in cls.obstacle_table:
-                    if zone is None:
-                        raise ValueError(
-                            f"Logic Broken Here Please report"
-                        )
-                    obstacle = cls.obstacle_table[token]
-                    return bool(
-                        set(ability_data.abilities_for_obstacle(obstacle))
-                        & cls._abilities_in_zone(zone)
-                    )
-
-                raise KeyError(f"Unknown logic token: {token}")
-            raise TypeError(f"Unsupported logic node: {ast.dump(node)}")
-
-        return lambda state: eval_node(tree.body, state)
+        key = (logic, player)
+        rule = cls._cache.get(key)
+        if rule is None:
+            expr = logic.replace("&", " and ").replace("|", " or ").replace("!", " not ")
+            rule = cls._compile(ast.parse(expr, mode="eval").body, player)
+            cls._cache[key] = rule
+        return rule
 
     @classmethod
     def connect(cls, regions: dict, a: str, b: str, player: int, logic: "str | None" = None):
         entrance = regions[a].connect(regions[b])
         if logic:
-            set_rule(entrance, cls.build_rule(logic, player, zone=cls._zone_of(a)))
+            set_rule(entrance, cls.build_rule(logic, player))
         return entrance
 
     @classmethod
@@ -146,8 +120,7 @@ class RuleFactory:
 
     @classmethod
     def set_location_rule(cls, location, player: int, logic: str):
-        zone = cls._zone_of(location.parent_region.name)
-        set_rule(location, cls.build_rule(logic, player, zone=zone))
+        set_rule(location, cls.build_rule(logic, player))
 
 
 rf = RuleFactory
@@ -433,9 +406,33 @@ location_logic: dict[str, str] = {
 }
 
 
+# What the game needs before an area can be explored at all (from the
+# community chest / requirements spreadsheet). Applied to every entrance into
+# the area's rooms, so its chests and monster encounters inherit it.
+area_requirements: dict[str, str] = {
+    "AncientWoods": "DJ",
+    "SnowyPeaks": "DJ & DL",
+    "MagmaChamber": "M & DJ",
+    "SunPalace": "DJ",
+    "HorizonBeach": "DJ & S",
+    "MysticalWorkshop": "DJ & DLA",
+    "Underworld": "ST5",
+    "AbandonedTower": "KOP1 & DJ",
+    "BlobBurg": "BK1 & DJ",
+    "ForgottenWorld": "DJ",
+}
+
+
 def set_rules(world) -> None:
     player = world.player
     multiworld = world.multiworld
+
+    for region in multiworld.get_regions(player):
+        requirement = area_requirements.get(region.name.split("_", 1)[0])
+        if requirement:
+            rule = rf.build_rule(requirement, player)
+            for entrance in region.entrances:
+                add_rule(entrance, rule)
 
     for location_name, logic in location_logic.items():
         location = multiworld.get_location(location_name, player)

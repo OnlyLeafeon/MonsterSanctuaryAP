@@ -156,7 +156,7 @@ item_table: list[ItemDef] = [
     ItemDef(69137, "Reward Box lvl 2", ItemClassification.useful, count=1),
     ItemDef(69138, "Reward Box lvl 3", ItemClassification.useful, count=1),
     ItemDef(69139, "Reward Box lvl 4", ItemClassification.useful, count=1),
-    ItemDef(69140, "Sanctuary Token", ItemClassification.progression, count=1),
+    ItemDef(69140, "Sanctuary Token", ItemClassification.progression, count=6),
     ItemDef(69141, "Azure Gem", ItemClassification.filler, count=1),
     ItemDef(69142, "Level Badge", ItemClassification.filler, count=1),
     ItemDef(69143, "Lucky Clover", ItemClassification.useful, count=1),
@@ -168,6 +168,7 @@ item_table: list[ItemDef] = [
     ItemDef(69149, "Dragon Lord", ItemClassification.useful, count=1),
     ItemDef(69150, "Mountain Path Key", ItemClassification.progression, count=1),
     ItemDef(69151, "Warm Underwear", ItemClassification.progression, count=1),
+    ItemDef(69152, "Blob Key", ItemClassification.progression, count=1),
 ]
 
 item_name_to_id = {item.name: item.id for item in item_table}

@@ -5,6 +5,7 @@ using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.Models;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace MonsterSanctuaryAP.ArchipelagoClient
@@ -25,6 +26,29 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
         }
 
         public static event Action<ItemInfo> ItemReceived;
+
+        public static Dictionary<string, object> SlotData { get; private set; } = new();
+
+        // Area key -> { vanilla monster : replacement }, chosen by the world.
+        public static Dictionary<string, Dictionary<string, string>> MonsterMap { get; private set; } = new();
+
+        // Monsters offered instead of the spectral familiars (empty: vanilla).
+        public static List<string> Starters { get; private set; } = new();
+
+        public static bool SkillTreeRando { get; private set; }
+
+        private static void ReadSlotData(Dictionary<string, object> slotData)
+        {
+            SlotData = slotData ?? new Dictionary<string, object>();
+            MonsterMap = SlotData.TryGetValue("monster_map", out var map) && map != null
+                ? JObject.FromObject(map).ToObject<Dictionary<string, Dictionary<string, string>>>()
+                : new Dictionary<string, Dictionary<string, string>>();
+            Starters = SlotData.TryGetValue("starters", out var starters) && starters != null
+                ? JArray.FromObject(starters).ToObject<List<string>>()
+                : new List<string>();
+            SkillTreeRando = SlotData.TryGetValue("skillran", out var skill) && Convert.ToInt32(skill) != 0;
+            MonsterRandomizer.Reset();
+        }
 
         public static void Connect(string hostName, string slotName, string password)
         {
@@ -57,6 +81,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                 if (result is LoginSuccessful login)
                 {
                     Authenticated = true;
+                    ReadSlotData(login.SlotData);
                     Session.Items.ItemReceived += OnItemReceived;
                 }
                 else if (result is LoginFailure failure)

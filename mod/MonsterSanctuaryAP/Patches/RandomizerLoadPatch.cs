@@ -11,7 +11,7 @@ namespace MonsterSanctuaryAP
         {
             if (!ApState.IsConnected) return;
             MonsterRandomizer.Initialize();
-            if (MonsterSanctuaryAPPlugin._abilityrando)
+            if (ApState.SkillTreeRando)
             {
                 SkillRandomizer.RandomizeAllMonsterSkillData();
             }
@@ -26,7 +26,7 @@ namespace MonsterSanctuaryAP
         {
             if (!ApState.IsConnected) return;
             MonsterRandomizer.Initialize();
-            if (MonsterSanctuaryAPPlugin._abilityrando)
+            if (ApState.SkillTreeRando)
             {
                 SkillRandomizer.RandomizeAllMonsterSkillData();
             }

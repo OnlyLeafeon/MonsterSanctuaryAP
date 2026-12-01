@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx;
@@ -28,9 +28,6 @@ namespace MonsterSanctuaryAP
         internal static ConfigEntry<string> CfgPassword;
 
         public static int _expmult = 1000;
-        public static bool _starterrando = true;
-        public static bool _monsterrando = true;
-        public static bool _abilityrando = true;
 
         private void Awake()
         {
@@ -65,64 +62,6 @@ namespace MonsterSanctuaryAP
                     setDefaultValueFunc: () =>
                     {
                         _expmult = 1000;
-                    }
-                );
-                ModsMenu.TryAddOption(
-                    modName: PluginName,
-                    optionName: "Starter Monster Randomizer",
-                    displayValueFunc: () => _starterrando ? "Yes" : "No",
-                    possibleValuesFunc: () => new List<string> { "Yes", "No" },
-
-                    // Use the string selection callback to parse and set your value safely!
-                    onValueSelectFunc: (string selectedValue) =>
-                    {
-                        _starterrando = selectedValue == "Yes";
-                    },
-
-                    // This is safe to leave null now that onValueSelectFunc is defined
-                    onValueChangeFunc: null,
-
-                    setDefaultValueFunc: () =>
-                    {
-                        _starterrando = true;
-                    }
-                );
-                ModsMenu.TryAddOption(
-                    modName: PluginName,
-                    optionName: "World Monster Randomizer",
-                    displayValueFunc: () => _monsterrando ? "Yes" : "No",
-                    possibleValuesFunc: () => new List<string> { "Yes", "No" },
-
-                    // Use the string selection callback to parse and set your value safely!
-                    onValueSelectFunc: (string selectedValue) =>
-                    {
-                        _monsterrando = selectedValue == "Yes";
-                    },
-
-                    // This is safe to leave null now that onValueSelectFunc is defined
-                    onValueChangeFunc: null,
-
-                    setDefaultValueFunc: () =>
-                    {
-                        _monsterrando = true;
-                    }
-                );
-                ModsMenu.TryAddOption(
-                    modName: PluginName,
-                    optionName: "Ability Randomizer",
-                    displayValueFunc: () => _abilityrando ? "Yes" : "No",
-                    possibleValuesFunc: () => new List<string> { "Yes", "No" },
-
-                    onValueSelectFunc: (string selectedValue) =>
-                    {
-                        _abilityrando = selectedValue == "Yes";
-                    },
-
-                    onValueChangeFunc: null,
-
-                    setDefaultValueFunc: () =>
-                    {
-                        _abilityrando = true;
                     }
                 );
             };

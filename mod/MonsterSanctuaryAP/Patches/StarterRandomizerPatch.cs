@@ -13,12 +13,9 @@ namespace MonsterSanctuaryAP
         {
             if (GameController.Instance == null) return;
             if (!ApState.IsConnected) return;
-            if (!MonsterSanctuaryAPPlugin._starterrando) return;
+            if (ApState.Starters.Count == 0) return;
             if (ProgressManager.Instance.GetBool("FamiliarChoiceCompleted")) return;
             if (__instance.FamiliarButtons == null || __instance.FamiliarButtons.Count == 0) return;
-
-            MonsterRandomizer.Initialize();
-            if (!MonsterRandomizer.IsInitialized) return;
 
             var rng = new System.Random(ApState.GetSeedHash());
 
@@ -27,7 +24,8 @@ namespace MonsterSanctuaryAP
                 SelectFamiliarButton button = __instance.FamiliarButtons[i];
                 if (button == null) continue;
 
-                GameObject randomPrefab = MonsterRandomizer.GetReplacementMonster(button.FamiliarPrefab) ?? MonsterRandomizer.GetReplacementAt(i);
+                if (i >= ApState.Starters.Count) break;
+                GameObject randomPrefab = MonsterRandomizer.FindPrefab(ApState.Starters[i]);
                 if (randomPrefab == null) continue;
 
                 button.FamiliarPrefab = randomPrefab;

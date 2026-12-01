@@ -1,80 +1,89 @@
-using System;
 using System.Collections.Generic;
+using System.Linq;
 using MonsterSanctuaryAP.ArchipelagoClient;
 using UnityEngine;
 
 namespace MonsterSanctuaryAP
 {
-    // Builds a single, seeded, persistent monster replacement mapping.
-    // The mapping is derived from the Archipelago slot data seed, so a given
-    // source monster always resolves to the same replacement across loads.
+    // Applies the monster placement chosen by the Archipelago world.
+    // Slot data "monster_map" is: area key (scene-name prefix, e.g. "MountainPath")
+    // -> { vanilla monster name : replacement monster name }. Logic was built on
+    // exactly this mapping, so the game must not invent its own.
     public static class MonsterRandomizer
     {
-        private static List<GameObject> _sortedPrefabs = new();
-        private static List<GameObject> _shuffledPrefabs = new();
-        private static Dictionary<GameObject, GameObject> _replacementMapping = new();
+        private static Dictionary<string, GameObject> _prefabsByName;
+        private static Dictionary<string, Dictionary<string, string>> _changesByArea;
 
-        public static bool IsInitialized => _replacementMapping.Count > 0;
+        public static bool IsActive => _changesByArea != null && _changesByArea.Count > 0;
+
+        public static void Reset()
+        {
+            _prefabsByName = null;
+            _changesByArea = null;
+        }
+
+        public static string Normalize(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "";
+            return new string(name.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+        }
+
+        public static string AreaOf(string sceneName)
+        {
+            if (string.IsNullOrEmpty(sceneName)) return "";
+            int split = sceneName.IndexOf('_');
+            return split < 0 ? sceneName : sceneName.Substring(0, split);
+        }
 
         public static void Initialize()
         {
-            if (!ApState.IsConnected) return;
-            if (GameController.Instance == null) return;
-            var worldData = GameController.Instance.WorldData;
+            if (_changesByArea == null)
+            {
+                _changesByArea = new Dictionary<string, Dictionary<string, string>>();
+                foreach (var area in ApState.MonsterMap)
+                {
+                    _changesByArea[area.Key] = area.Value.ToDictionary(
+                        change => Normalize(change.Key), change => Normalize(change.Value));
+                }
+            }
+
+            if (_prefabsByName != null && _prefabsByName.Count > 0) return;
+            var worldData = GameController.Instance?.WorldData;
             if (worldData?.Referenceables == null) return;
-            if (ApState.Session?.RoomState == null) return;
 
-            int seedHash = ApState.GetSeedHash();
-            if (seedHash == 0) return;
-
-            var prefabs = new List<GameObject>();
+            _prefabsByName = new Dictionary<string, GameObject>();
             foreach (var referenceable in worldData.Referenceables)
             {
                 if (referenceable == null || referenceable.gameObject == null) continue;
-                if (referenceable.gameObject.GetComponent<Monster>() == null) continue;
-                prefabs.Add(referenceable.gameObject);
+                Monster monster = referenceable.gameObject.GetComponent<Monster>();
+                if (monster == null) continue;
+
+                string key = Normalize(monster.Name);
+                if (!_prefabsByName.ContainsKey(key))
+                    _prefabsByName[key] = referenceable.gameObject;
             }
-
-            if (prefabs.Count < 2) return;
-
-            prefabs.Sort((a, b) =>
-            {
-                int byName = string.CompareOrdinal(a.name, b.name);
-                if (byName != 0) return byName;
-                return a.GetComponent<Referenceable>().ID.CompareTo(b.GetComponent<Referenceable>().ID);
-            });
-
-            var shuffled = new List<GameObject>(prefabs);
-            var rng = new System.Random(seedHash);
-            for (int i = shuffled.Count - 1; i > 0; i--)
-            {
-                int k = rng.Next(i + 1);
-                GameObject temp = shuffled[k];
-                shuffled[k] = shuffled[i];
-                shuffled[i] = temp;
-            }
-
-            var mapping = new Dictionary<GameObject, GameObject>(prefabs.Count);
-            for (int i = 0; i < prefabs.Count; i++)
-            {
-                mapping[prefabs[i]] = shuffled[i];
-            }
-
-            _sortedPrefabs = prefabs;
-            _shuffledPrefabs = shuffled;
-            _replacementMapping = mapping;
         }
 
-        public static GameObject GetReplacementMonster(GameObject original)
+        public static GameObject FindPrefab(string monsterName)
+        {
+            Initialize();
+            if (_prefabsByName == null) return null;
+            if (_prefabsByName.TryGetValue(Normalize(monsterName), out var prefab)) return prefab;
+            MonsterSanctuaryAPPlugin.Log.LogWarning($"[AP] No monster prefab named '{monsterName}'");
+            return null;
+        }
+
+        public static GameObject GetReplacementMonster(string area, GameObject original)
         {
             if (original == null) return null;
-            return _replacementMapping.TryGetValue(original, out var replacement) ? replacement : null;
-        }
+            Initialize();
+            if (!IsActive || !_changesByArea.TryGetValue(area, out var changes)) return null;
 
-        public static GameObject GetReplacementAt(int index)
-        {
-            if (index < 0 || index >= _shuffledPrefabs.Count) return null;
-            return _shuffledPrefabs[index];
+            Monster monster = original.GetComponent<Monster>();
+            if (monster == null) return null;
+            return changes.TryGetValue(Normalize(monster.Name), out var replacement)
+                ? FindPrefab(replacement)
+                : null;
         }
     }
 }
