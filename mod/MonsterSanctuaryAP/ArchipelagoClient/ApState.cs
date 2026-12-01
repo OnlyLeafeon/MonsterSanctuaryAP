@@ -139,18 +139,20 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             long[] toCheck = locationIds.Where(id => !IsLocationChecked(id)).ToArray();
             if (toCheck.Length == 0) return;
 
-            System.Threading.Tasks.Task.Run(() =>
+            try
             {
-                try { Session.Locations.CompleteLocationChecksAsync(toCheck); }
-                catch (Exception ex) { Debug.LogError($"[AP] Failed to send checks: {ex}"); }
-            }).ConfigureAwait(false);
+                Session.Locations.CompleteLocationChecksAsync(
+                    ok => { if (!ok) Debug.LogError("[AP] Server did not accept location checks"); },
+                    toCheck);
+            }
+            catch (Exception ex) { Debug.LogError($"[AP] Failed to send checks: {ex}"); }
         }
 
         public static void Disconnect()
         {
             if (Session != null)
             {
-                try { Session.Socket.DisconnectAsync(); } catch { }
+                try { Session.Socket.Disconnect(); } catch { }
                 Session = null;
             }
             Authenticated = false;

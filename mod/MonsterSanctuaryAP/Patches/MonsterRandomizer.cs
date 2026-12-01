@@ -48,7 +48,12 @@ namespace MonsterSanctuaryAP
             }
 
             if (_prefabsByName != null && _prefabsByName.Count > 0) return;
+            // GameController only exists once a save is running; fall back to the
+            // loaded WorldData asset so lookups also work on early screens.
             var worldData = GameController.Instance?.WorldData;
+            if (worldData?.Referenceables == null || worldData.Referenceables.Count == 0)
+                worldData = Resources.FindObjectsOfTypeAll<WorldData>()
+                    .FirstOrDefault(w => w.Referenceables != null && w.Referenceables.Count > 0);
             if (worldData?.Referenceables == null) return;
 
             _prefabsByName = new Dictionary<string, GameObject>();

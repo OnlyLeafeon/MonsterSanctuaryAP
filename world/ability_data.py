@@ -97,7 +97,7 @@ monsterlist = {
     },
     "Druid Oak": {
         "regions": ["Ancient Woods"],
-        "ability": ["Ignite"]
+        "ability": ["Summon Rock"]
     },
     "Magmamoth": {
         "regions": ["Ancient Woods"],
@@ -221,7 +221,7 @@ monsterlist = {
     },
     "Brawlish": {
         "regions": ["Horizon Beach"],
-        "ability": ["Heavy Punch"]
+        "ability": ["Tackle"]
     },
     "Thornish": {
         "regions": ["Horizon Beach"],
@@ -245,7 +245,7 @@ monsterlist = {
     },
     "Goblin Miner": {
         "regions": ["Magma Chamber"],
-        "ability": ["Crush"]
+        "ability": ["Light Crush"]
     },
     "Salahammer": {
         "regions": ["Magma Chamber", "Mystical Workshop"],
@@ -369,7 +369,7 @@ monsterlist = {
     },
     "Changeling": {
         "regions": ["Blob Burg"],
-        "ability": ["Morph Ball"]
+        "ability": ["Morph Form"]
     },
     "King Blob": {
         "regions": ["Blob Burg"],
@@ -447,7 +447,7 @@ monsterlist = {
 
 ability_uses = {
     "Breakable Walls": {
-        "abilitys": ["Claws", "Tackle", "Slash", "Heavy Punch", "Toxic Slam", "Crush", "Corrosive Jabs", "Charging Mount"]
+        "abilitys": ["Claws", "Tackle", "Slash", "Heavy Punch", "Toxic Slam", "Crush", "Light Crush", "Corrosive Jabs", "Charging Mount"]
     },
     "Breakable Walls Advanced": {
         "abilitys": ["Charging Mount"]
@@ -459,7 +459,7 @@ ability_uses = {
         "abilitys": ["Fiery Shots"]
     },
     "Diamond Blocks": {
-        "abilitys": ["Crush", "Charging Mount"]
+        "abilitys": ["Crush", "Light Crush", "Charging Mount"]
     },
     "Diamond Blocks Advanced": {
         "abilitys": ["Charging Mount"]
@@ -537,7 +537,7 @@ ability_uses = {
         "abilitys": ["Fiery Shots"]
     },
     "Dark Rooms": {
-        "abilitys": ["Sonar", "Light", "Sonar Mount"]
+        "abilitys": ["Sonar", "Light", "Light Crush", "Sonar Mount"]
     },
     "Dark Rooms Advanced": {
         "abilitys": ["Sonar Mount"]
@@ -546,7 +546,7 @@ ability_uses = {
         "abilitys": ["Grapple"]
     },
     "Narrow Corridors": {
-        "abilitys": ["Blob Form", "Morph Ball"]
+        "abilitys": ["Blob Form", "Morph Form"]
     },
     "Big Boulders": {
         "abilitys": ["Levitate"]
