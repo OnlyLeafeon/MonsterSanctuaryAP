@@ -53,6 +53,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
         // Goal from slot data: 0 = Mad Lord, 1 = Mad Lord after N champions
         // (Key of Power given at N), 2 = all champions.
         public static bool AlwaysDropEgg { get; private set; }
+        public static bool RemoveStory { get; private set; }
         public static bool DeathLinkEnabled { get; private set; }
         private static Archipelago.MultiClient.Net.BounceFeatures.DeathLink.DeathLinkService _deathLink;
 
@@ -106,6 +107,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             SkillTreeRando = SlotData.TryGetValue("skillran", out var skill) && Convert.ToInt32(skill) != 0;
             Goal = SlotData.TryGetValue("goal", out var goal) ? Convert.ToInt32(goal) : 0;
             AlwaysDropEgg = SlotData.TryGetValue("eggdrop", out var egg) && Convert.ToInt32(egg) != 0;
+            RemoveStory = SlotData.TryGetValue("remlore", out var lore) && Convert.ToInt32(lore) != 0;
             DeathLinkEnabled = SlotData.TryGetValue("death_link", out var death) && Convert.ToInt32(death) != 0;
             ChampionsRequired = SlotData.TryGetValue("champreq", out var req) ? Convert.ToInt32(req) : 0;
             Champions = SlotData.TryGetValue("champions", out var champs) && champs != null

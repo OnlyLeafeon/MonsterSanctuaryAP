@@ -29,6 +29,10 @@ class TestDefault(MonsterSanctuaryTestBase):
             rule = RuleFactory.build_rule(token, self.player)
             self.assertTrue(rule(self.multiworld.state), f"{token} ({obstacle}) can never be cleared")
 
+    def test_remove_story_on_by_default(self) -> None:
+        # Logic treats story-blocked paths as open, so the game must skip them too.
+        self.assertEqual(1, self.world.fill_slot_data()["remlore"])
+
     def test_slot_data_is_json(self) -> None:
         slot_data = self.world.fill_slot_data()
         self.assertEqual(json.loads(json.dumps(slot_data)), slot_data)

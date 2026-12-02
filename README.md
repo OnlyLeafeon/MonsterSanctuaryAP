@@ -65,10 +65,11 @@ Setup steps are in [world/docs/setup_en.md](world/docs/setup_en.md). In short:
 | `skillran` | Randomize Skill Trees | Shuffles monster skill trees |
 | `underche` | Include Underworld | Underworld chests are locations (default off) |
 | `forgeche` | Include Forgotten World | Forgotten World chests are locations (default off) |
+| `remlore` | Remove Story | Story events count as already seen, so they no longer block paths (default on) |
 | `eggdrop` | Always drops eggs | Every defeated monster adds its egg to the rewards |
 | `death_link` | Death Link | Losing a battle is shared with other DeathLink players |
 
-`remlore` (Remove Story) and `scouhint` (Hints) are accepted but do nothing yet.
+`scouhint` (Hints) is accepted but does nothing yet.
 
 ## Known limitations
 

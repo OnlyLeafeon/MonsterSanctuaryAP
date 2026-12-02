@@ -81,8 +81,12 @@ class ForgottenChecks(Toggle):
     default = False
 
 class LoreRemoval(Toggle):
-    "Removes story from blocking gameplay"
+    """Story events count as already seen, so they no longer block exploration
+    (for example the Goblin King before Horizon Beach, or Leonard before the
+    Treasure Cave). Logic already assumes these paths are open, so turning this
+    on is recommended (default on)."""
     display_name = "Remove Story"
+    default = True
 
 class ScoutHints(Toggle):
     "adds hints to the game"

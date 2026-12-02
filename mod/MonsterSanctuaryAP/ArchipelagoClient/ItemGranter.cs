@@ -110,6 +110,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
 
         public static void Tick()
         {
+            StoryPatches.Refresh();
             if (InGame) CheckChampions();
             if (!ApState.Authenticated || !InGame) return;
 
@@ -120,6 +121,9 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
 
             if (!ProgressManager.Instance.GetBool(SaveMarker))
                 ProgressManager.Instance.SetBool(SaveMarker, true, false);
+            // Remember Remove Story in the save, so it also applies offline.
+            if (ProgressManager.Instance.GetBool(StoryPatches.SaveKey) != ApState.RemoveStory)
+                ProgressManager.Instance.SetBool(StoryPatches.SaveKey, ApState.RemoveStory, false);
             // Remember which areas are left out, so chests there stay vanilla offline too.
             foreach (string area in new[] { "Underworld", "ForgottenWorld" })
             {

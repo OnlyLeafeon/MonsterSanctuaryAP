@@ -29,6 +29,8 @@ Notable options:
 - **Include Underworld / Include Forgotten World** (off by default): when off,
   that area's chests are not locations and are removed from the game. You can
   still explore the area, and its monsters still count for logic.
+- **Remove Story** (on by default): story events count as already seen, so they
+  no longer block paths. Logic assumes those paths are open, so leave it on.
 - **Always drop eggs**: every defeated monster adds its egg to the battle rewards.
 - **Death Link**: losing a battle is sent to the other Death Link players
   (deaths from others are shown in the item feed).

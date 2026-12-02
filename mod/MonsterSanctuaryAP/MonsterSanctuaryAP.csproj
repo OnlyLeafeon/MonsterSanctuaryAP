@@ -101,6 +101,7 @@
     <Compile Include="Patches\ExpMultiplierPatch.cs" />
     <Compile Include="Patches\GameplayFixes.cs" />
     <Compile Include="Patches\GiftPatches.cs" />
+    <Compile Include="Patches\StoryPatches.cs" />
     <Compile Include="Patches\MainMenuPatch.cs" />
     <Compile Include="Patches\MapMenuPatch.cs" />
     <Compile Include="Patches\MonsterRandomizer.cs" />
