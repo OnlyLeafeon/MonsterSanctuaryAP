@@ -53,6 +53,12 @@ Notable options:
 
 ## Playing
 
+- NPC gifts are locations too (55: Old Buran, the Smith, your parents' rank
+  rewards, Bex, the Caretaker, the Cryomancer, the Clothesmaker, the
+  Fisherman, the Old Man by the Sea, keeper battle rewards and more). The NPC
+  gives you the multiworld item instead; trades still need their vanilla item
+  (Raw Hide, Memorial Ring, 5 Rare Seashells, 3 Celestial Feathers, Mozzie),
+  which are in the item pool. Post-game gifts keep their vanilla items.
 - Opening a chest that is a location sends it to the multiworld. If the item is
   for another player, a message says who found what; your own items arrive like
   normal treasure.

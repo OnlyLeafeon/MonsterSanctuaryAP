@@ -5,8 +5,9 @@ from worlds.AutoWorld import World, WebWorld
 
 from .items import MonsterSanctuaryItem, item_table, item_name_to_id, item_name_groups
 from .locations import MonsterSanctuaryLocation, location_table
-from .monster_logic import (GIFT_EGGS, area_regions, build_monster_map, monster_item_name, monster_rooms,
+from .monster_logic import (area_regions, build_monster_map, monster_item_name, monster_rooms,
                             pick_starters, scene_regions)
+from .gifts import GIFTS
 from .champions import BLOB_MONUMENTS, CHAMPION_EVENT, CHAMPIONS, MONUMENT_EVENT
 from .options import Goal, MonsterSanctuaryOptions, RandomizeMonstersType, option_groups
 from .regions import create_regions as build_regions
@@ -47,6 +48,7 @@ class MonsterSanctuaryWorld(World):
     option_groups = option_groups
 
     location_name_to_id = {location.name: location.id for location in location_table}
+    location_name_to_id.update({gift[1]: gift[0] for gift in GIFTS})
     item_name_to_id = item_name_to_id
     item_name_groups = item_name_groups
 
@@ -122,22 +124,12 @@ class MonsterSanctuaryWorld(World):
                 monster_item_name(monster), ItemClassification.progression, None, self.player))
             anchor.locations.append(event)
 
-        rooms_by_area = area_regions(regions)
-        met = monster_rooms(self.monster_map)
-        for area, monster, trade_for in GIFT_EGGS:
-            if trade_for is not None and trade_for not in met:
-                continue  # nothing to trade for it in this seed
-            rooms = rooms_by_area[area]
-            needed = monster_item_name(trade_for) if trade_for else None
-            event = MonsterSanctuaryLocation(self.player, f"{area} - {monster} Egg", None, regions["Menu"])
-            event.access_rule = (
-                lambda state, rooms=rooms, needed=needed:
-                (needed is None or state.has(needed, self.player))
-                and any(state.can_reach_region(room, self.player) for room in rooms)
-            )
-            event.place_locked_item(MonsterSanctuaryItem(
-                monster_item_name(monster), ItemClassification.progression, None, self.player))
-            regions["Menu"].locations.append(event)
+        # NPC gifts (see gifts.py); left-out areas skip them like their chests.
+        for lid, name, region, _room, _action, _item, _qty, _spec in GIFTS:
+            if region.split("_", 1)[0] in excluded:
+                continue
+            regions[region].add_locations({name: lid}, MonsterSanctuaryLocation)
+            self.location_count += 1
 
         # Champion fights: one event each, in the fight's room.
         for room, champion in CHAMPIONS:

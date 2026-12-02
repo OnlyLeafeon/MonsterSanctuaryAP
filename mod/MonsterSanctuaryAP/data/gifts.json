@@ -1,0 +1,151 @@
+{
+ "AbandonedTower_Center8": {
+  "38300133": 4700053
+ },
+ "AbandonedTower_North1": {
+  "38800022": 4700054
+ },
+ "AbandonedTower_North9": {
+  "39700006": 4700055
+ },
+ "AncientWoods_Center6": {
+  "8500062": 4700035
+ },
+ "AncientWoods_TreeOfEvolution": {
+  "9900049": 4700034
+ },
+ "BlobBurg_Center2": {
+  "41300001": 4690006
+ },
+ "BlobBurg_Center3": {
+  "41200001": 4690009
+ },
+ "BlobBurg_Champion": {
+  "42600001": 4690018
+ },
+ "BlobBurg_East5": {
+  "41200001": 4690008
+ },
+ "BlobBurg_South2": {
+  "42000001": 4690011
+ },
+ "BlobBurg_West2": {
+  "41700001": 4690017
+ },
+ "BlueCave_South5": {
+  "29300061": 4700020,
+  "29300065": 4700021
+ },
+ "BlueCave_WestWaters7": {
+  "10500008": 4700022
+ },
+ "ForgottenWorld_CavesStudy": {
+  "50400001": 4640004
+ },
+ "ForgottenWorld_Climb1": {
+  "46600001": 4640042
+ },
+ "ForgottenWorld_TarPits4": {
+  "52800001": 4640015
+ },
+ "ForgottenWorld_WandererRoom": {
+  "45100110": 4700051
+ },
+ "ForgottenWorld_WorldTree": {
+  "46100009": 4700052
+ },
+ "HorizonBeach_Center1": {
+  "21900081": 4700036
+ },
+ "HorizonBeach_Champion": {
+  "24200118": 4700039,
+  "24200124": 4650011
+ },
+ "HorizonBeach_East5": {
+  "24500009": 4700037
+ },
+ "HorizonBeach_Fisher": {
+  "24300040": 4700038
+ },
+ "KeeperStronghold_DuelCircle": {
+  "701": 4700015
+ },
+ "KeeperStronghold_EndOfTime": {
+  "42700002": 4700016,
+  "42700013": 4700018,
+  "42700020": 4700019,
+  "42700027": 4700017
+ },
+ "KeeperStronghold_ParentsRoom": {
+  "2800011": 4700012,
+  "2800021": 4700013,
+  "2800022": 4700014,
+  "326": 4700010,
+  "403": 4700011
+ },
+ "KeeperStronghold_Smith": {
+  "290": 4700005,
+  "291": 4700006,
+  "292": 4700007,
+  "293": 4700008,
+  "294": 4700009
+ },
+ "MagmaChamber_AlchemistLab": {
+  "27700082": 4700041
+ },
+ "MagmaChamber_Champion": {
+  "28600001": 4630023
+ },
+ "MagmaChamber_LegendaryKeeperRoom": {
+  "43900165": 4700043,
+  "43900176": 4700044,
+  "43900178": 4700045,
+  "43900179": 4700046,
+  "43900180": 4700047,
+  "43900181": 4700048
+ },
+ "MagmaChamber_North8": {
+  "27900026": 4700040
+ },
+ "MagmaChamber_PuppyRoom": {
+  "44200172": 4700042
+ },
+ "MountainPath_West6": {
+  "134": 4700001,
+  "135": 4700002,
+  "136": 4700003,
+  "2100040": 4700004
+ },
+ "MysticalWorkshop_Center1": {
+  "33200006": 4700050
+ },
+ "SnowyPeaks_ChampionRoom": {
+  "17000045": 4700024
+ },
+ "SnowyPeaks_ClothesmakerHouse": {
+  "17700033": 4700029
+ },
+ "SnowyPeaks_Cryomancer": {
+  "17900062": 4700025,
+  "17900065": 4700026,
+  "17900066": 4700027,
+  "17900077": 4700028
+ },
+ "StrongholdDungeon_Library": {
+  "14200159": 4700023
+ },
+ "SunPalace_North2": {
+  "20800117": 4700031,
+  "20800135": 4700032,
+  "20800142": 4700033
+ },
+ "SunPalace_West3": {
+  "19700006": 4700030
+ },
+ "Underworld_Center1": {
+  "29000021": 4700049
+ },
+ "Underworld_WestCatacomb9": {
+  "32100074": 4660017
+ }
+}

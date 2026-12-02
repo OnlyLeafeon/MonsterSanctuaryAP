@@ -495,6 +495,35 @@ def set_rules(world) -> None:
         if location_name in existing:  # areas can be left out by options
             rf.set_location_rule(multiworld.get_location(location_name, player), player, logic)
 
+    # NPC gifts.
+    from .gifts import GIFTS
+    from .champions import CHAMPIONS, CHAMPION_EVENT
+    from .monster_logic import monster_item_name
+    region_names = {region.name for region in multiworld.get_regions(player)}
+    champion_room = dict((champion, room) for room, champion in CHAMPIONS)
+    for _lid, name, _region, _room, _action, _item, _qty, spec in GIFTS:
+        if name not in existing:
+            continue
+        location = multiworld.get_location(name, player)
+        if spec.get("logic"):
+            add_rule(location, rf.build_rule(spec["logic"], player))
+        for item, count in spec.get("items", []):
+            add_rule(location, lambda state, item=item, count=count: state.has(item, player, count))
+        if spec.get("champions"):
+            add_rule(location, lambda state, n=spec["champions"]: state.has(CHAMPION_EVENT, player, n))
+        rooms = list(spec.get("reach", []))
+        if spec.get("champion"):
+            rooms.append(champion_room[spec["champion"]])
+        for room in rooms:
+            targets = [r for r in region_names if r == room or r.startswith(room + "_")]
+            assert targets, f"gift {name}: no region for {room}"
+            add_rule(location, lambda state, targets=targets: any(state.can_reach_region(t, player) for t in targets))
+        for monster in spec.get("monsters", []):
+            add_rule(location, lambda state, m=monster_item_name(monster): state.has(m, player))
+        if spec.get("excluded"):
+            from BaseClasses import LocationProgressType
+            location.progress_type = LocationProgressType.EXCLUDED
+
     # Community sheet requirements on top (stricter only).
     for location_name, logic in sheet_logic.items():
         if location_name in existing:

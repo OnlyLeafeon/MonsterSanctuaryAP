@@ -2,7 +2,7 @@ import json
 
 from . import MonsterSanctuaryTestBase
 from .. import ability_data
-from ..monster_logic import (ENCOUNTERS, GIFT_EGGS, covers_every_obstacle, monster_item_name,
+from ..monster_logic import (ENCOUNTERS, covers_every_obstacle, monster_item_name,
                              native_monsters)
 from ..rules import RuleFactory
 
@@ -43,13 +43,6 @@ class TestData(MonsterSanctuaryTestBase):
         for scene, room in ENCOUNTERS.items():
             for name in room["wild"] + room["champion"]:
                 self.assertIn(name, ability_data.monsterlist, f"{name} in {scene}")
-
-    def test_gift_egg_trades_exist(self) -> None:
-        wild = {name for names in native_monsters().values() for name in names}
-        for _, monster, trade_for in GIFT_EGGS:
-            self.assertIn(monster, ability_data.monsterlist)
-            if trade_for:
-                self.assertIn(trade_for, wild)
 
     def test_vanilla_placement_covers_every_obstacle(self) -> None:
         self.assertTrue(covers_every_obstacle({}))
@@ -169,8 +162,9 @@ class TestAreasOn(MonsterSanctuaryTestBase):
 
     def test_all_locations_present(self) -> None:
         from ..locations import location_table
+        from ..gifts import GIFTS
         real = [loc for loc in self.multiworld.get_locations(self.player) if loc.address is not None]
-        self.assertEqual(len(real), len(location_table))
+        self.assertEqual(len(real), len(location_table) + len(GIFTS))
         self.assertIn("Underworld", _location_areas(self))
         self.assertIn("ForgottenWorld", _location_areas(self))
         self.assertIn("Underworld Key", [i.name for i in self.multiworld.itempool])
@@ -183,3 +177,26 @@ class TestOnlyUnderworld(MonsterSanctuaryTestBase):
         areas = _location_areas(self)
         self.assertIn("Underworld", areas)
         self.assertNotIn("ForgottenWorld", areas)
+
+
+class TestGifts(MonsterSanctuaryTestBase):
+    run_default_tests = False
+
+    def test_gift_rules(self) -> None:
+        from ..gifts import GIFTS
+        names = {loc.name for loc in self.multiworld.get_locations(self.player)}
+        # default options leave the Underworld and Forgotten World out
+        present = [g for g in GIFTS if g[2].split("_")[0] not in ("Underworld", "ForgottenWorld")]
+        self.assertTrue(all(g[1] in names for g in present))
+        self.assertEqual(len({g[0] for g in GIFTS}), len(GIFTS))
+        fisher = self.multiworld.get_location("(HB) Fisherman", self.player)
+        self.collect_all_but(["Rare Seashell"])
+        self.assertFalse(fisher.can_reach(self.multiworld.state))
+        self.collect_by_name("Rare Seashell")
+        self.assertTrue(fisher.can_reach(self.multiworld.state))
+
+    def test_names_unique_against_chests(self) -> None:
+        from ..gifts import GIFTS
+        from ..locations import location_table
+        chest_names = {loc.name for loc in location_table}
+        self.assertFalse([g[1] for g in GIFTS if g[1] in chest_names])

@@ -27,12 +27,24 @@ namespace MonsterSanctuaryAP
             GameStateManager.Instance.EndCinematic(__instance);
 
             ApState.CheckLocation(locationId.Value);
+            ItemGranter.RecentChestChecks.Add(locationId.Value);
             ShowFoundMessage(locationId.Value);
 
             SFXController.Instance.PlaySFX(__instance.SFXGetReward, __instance.GetRewardVolume);
             PlayerController.Instance.Minimap.CurrentEntry.ActivateInteractable(__instance.ID);
             MonsterSanctuaryAPPlugin.Log.LogInfo($"[AP] Chest {__instance.ID} in {__instance.gameObject.scene.name} -> location {locationId.Value}");
             return false;
+        }
+
+        /// <summary>Popup text for what an AP location held (null when it is our own item, which arrives on its own).</summary>
+        public static string FoundText(long locationId, string whatOffline)
+        {
+            if (!ApState.Authenticated) return $"Not connected. This {whatOffline} will be sent when you reconnect.";
+            var scouted = ApState.GetScouted(locationId);
+            if (scouted == null || scouted.Player == null) return "Sent an item to the multiworld.";
+            string item = scouted.ItemDisplayName ?? scouted.ItemName;
+            if (scouted.Player.Slot == ApState.Slot) return $"Found your {item}.";
+            return $"Found {item} for {scouted.Player.Alias ?? scouted.Player.Name}.";
         }
 
         private static void ShowFoundMessage(long locationId)

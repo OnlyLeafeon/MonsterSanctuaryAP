@@ -100,6 +100,7 @@
     <Compile Include="Patches\ChestPatches.cs" />
     <Compile Include="Patches\ExpMultiplierPatch.cs" />
     <Compile Include="Patches\GameplayFixes.cs" />
+    <Compile Include="Patches\GiftPatches.cs" />
     <Compile Include="Patches\MainMenuPatch.cs" />
     <Compile Include="Patches\MapMenuPatch.cs" />
     <Compile Include="Patches\MonsterRandomizer.cs" />
@@ -115,6 +116,7 @@
   <ItemGroup>
     <EmbeddedResource Include="data\locations.json" />
     <EmbeddedResource Include="data\map_pins.json" />
+    <EmbeddedResource Include="data\gifts.json" />
   </ItemGroup>
   <ItemGroup>
     <Analyzer Include="..\..\..\..\..\..\..\Program Files %28x86%29\Steam\steamapps\common\Monster Sanctuary\Monster Sanctuary_Data\Managed\UnityEngine.TextRenderingModule.dll" />

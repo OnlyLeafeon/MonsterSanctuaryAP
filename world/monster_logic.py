@@ -47,15 +47,8 @@ SPECTRALS = sorted(name for name, info in ability_data.monsterlist.items()
 # Never shuffled and never counted as obtainable.
 UNCATCHABLE = {"Mad Lord"}
 
-# Monsters given as eggs by NPCs rather than met in encounters (never
-# shuffled): (area key, monster, monster whose egg is traded for it or None).
-GIFT_EGGS = [
-    ("SnowyPeaks", "Shockhopper", "Dodo"),   # Lady Stasis trades it for a Dodo egg
-    ("MagmaChamber", "Skorch", None),        # Bex, after a battle
-]
-
 # Eggs that are Archipelago items: receiving one counts as having the monster.
-EGG_ITEMS = {"Bard": "Bard Egg"}
+EGG_ITEMS = {"Bard": "Bard Egg", "Shockhopper": "Shockhopper Egg", "Skorch": "Skorch Egg", "Koi": "Koi Egg"}
 
 # RandomizeMonsterGrouping values (see options.py).
 GROUP_REGION = 0
@@ -92,16 +85,22 @@ def _bijection(pool: Iterable[str], rng: Random) -> Dict[str, str]:
 
 
 def obtainable_monsters(monster_map: Dict[str, Dict[str, str]]) -> set:
-    """Monsters the player can get at all: met somewhere, gift eggs whose trade
-    monster exists, and eggs that are items."""
-    met = set(monster_rooms(monster_map))
-    gifts = {monster for _, monster, trade_for in GIFT_EGGS if trade_for is None or trade_for in met}
-    return met | gifts | set(EGG_ITEMS)
+    """Monsters the player can get at all: met somewhere, or eggs that are items."""
+    return set(monster_rooms(monster_map)) | set(EGG_ITEMS)
+
+
+# Monsters some location needs regardless of abilities (the Cryomancer trades
+# Shockhopper eggs for Dodo eggs; see gifts.py).
+REQUIRED_MONSTERS = {"Dodo"}
 
 
 def covers_every_obstacle(monster_map: Dict[str, Dict[str, str]]) -> bool:
-    """True if every obstacle type can still be cleared by some obtainable monster."""
-    have = {ability for name in obtainable_monsters(monster_map)
+    """True if every obstacle type can still be cleared by some obtainable monster,
+    and every monster a location needs can still be met."""
+    obtainable = obtainable_monsters(monster_map)
+    if not REQUIRED_MONSTERS <= obtainable:
+        return False
+    have = {ability for name in obtainable
             for ability in ability_data.monsterlist.get(name, {}).get("ability", [])}
     return all(set(info["abilitys"]) & have for info in ability_data.ability_uses.values())
 

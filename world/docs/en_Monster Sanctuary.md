@@ -2,7 +2,7 @@
 
 ## What does randomization do to this game?
 
-Chest contents are shuffled into the multiworld. Optionally, wild monster
+Chest contents and NPC gifts are shuffled into the multiworld. Optionally, wild monster
 encounters, the starting familiar choice and monster skill trees are randomized.
 
 ## Which items can be in another player's world?

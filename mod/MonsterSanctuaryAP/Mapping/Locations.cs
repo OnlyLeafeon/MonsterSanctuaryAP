@@ -82,6 +82,7 @@ namespace MonsterSanctuaryAP.Mapping
                             _regionLocationIds[region.Key] = regionIds;
                         }
 
+                        LoadGifts();
                         IsLoaded = true;
                         Debug.Log($"[AP] Loaded {_allLocationIds.Count} locations across {_regionLocationIds.Count} regions.");
                     }
@@ -92,6 +93,53 @@ namespace MonsterSanctuaryAP.Mapping
                 Debug.LogError($"[AP] Failed to load locations: {ex}");
             }
         }
+
+        // NPC gifts: scene -> GrantItemsAction id -> AP location id (embedded gifts.json).
+        // Scripted chests whose reward is a gift map to the chest's own location.
+        private static readonly Dictionary<string, Dictionary<int, long>> _gifts = new();
+        private static readonly HashSet<long> _giftOnlyIds = new();
+
+        private static void LoadGifts()
+        {
+            _gifts.Clear();
+            _giftOnlyIds.Clear();
+            using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("MonsterSanctuaryAP.data.gifts.json"))
+            {
+                if (stream == null) { Debug.LogError("[AP] gifts.json not embedded"); return; }
+                using (var reader = new StreamReader(stream))
+                {
+                    var data = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, long>>>(reader.ReadToEnd());
+                    foreach (var scene in data)
+                    {
+                        var map = new Dictionary<int, long>();
+                        foreach (var gift in scene.Value)
+                        {
+                            if (!int.TryParse(gift.Key, out int actionId)) continue;
+                            map[actionId] = gift.Value;
+                            if (_allLocationIds.Contains(gift.Value)) continue;   // scripted chest: already counted
+                            _giftOnlyIds.Add(gift.Value);
+                            _allLocationIds.Add(gift.Value);
+                            string area = scene.Key.Split('_')[0];
+                            if (!_regionLocationIds.TryGetValue(area, out var ids)) _regionLocationIds[area] = ids = new List<long>();
+                            ids.Add(gift.Value);
+                        }
+                        _gifts[scene.Key] = map;
+                    }
+                }
+            }
+            Debug.Log($"[AP] Loaded {_giftOnlyIds.Count} NPC gift locations.");
+        }
+
+        public static long? GetGiftLocationId(string sceneName, int actionId)
+        {
+            if (sceneName != null && _gifts.TryGetValue(sceneName, out var map) && map.TryGetValue(actionId, out long id)) return id;
+            return null;
+        }
+
+        /// <summary>True for NPC gift locations (not chests).</summary>
+        public static bool IsGiftLocation(long locationId) => _giftOnlyIds.Contains(locationId);
+
+        public static IEnumerable<long> GiftLocationIds => _giftOnlyIds;
 
         public static long? GetLocationId(string sceneName, string interactableId)
         {

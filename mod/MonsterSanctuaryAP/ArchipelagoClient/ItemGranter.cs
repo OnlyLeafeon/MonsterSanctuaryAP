@@ -16,6 +16,16 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
         private const string GoalKey = "AP_GoalReached";
         private const string AppliedKeyPrefix = "AP_ItemsApplied_";
         private const string VanillaAreaPrefix = "AP_VanillaArea_";
+        private const string GiftPrefix = "AP_Gift_";
+
+        // Chest locations checked a moment ago (a scripted chest's gift then needs no second popup).
+        public static readonly HashSet<long> RecentChestChecks = new();
+
+        /// <summary>Remembers an NPC gift in the save so it is sent even if it happened offline.</summary>
+        public static void RecordGift(long locationId)
+        {
+            if (InGame) ProgressManager.Instance.SetBool(GiftPrefix + locationId, true, false);
+        }
         private const string GoalTypeKey = "AP_GoalType";              // stored as goal + 1 (0 = unknown)
         private const string ChampionsRequiredKey = "AP_ChampionsRequired";
         private const string KeyOfPowerGivenKey = "AP_KeyOfPowerGiven";
@@ -223,6 +233,9 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                         opened.Add(chest.Value);
                 }
             }
+            foreach (long gift in Locations.GiftLocationIds)
+                if (ProgressManager.Instance.GetBool(GiftPrefix + gift) && ApState.IsSlotLocation(gift))
+                    opened.Add(gift);
             if (opened.Count > 0) ApState.CheckLocations(opened.ToArray());
             return opened.Count;
         }
