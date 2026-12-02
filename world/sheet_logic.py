@@ -60,7 +60,7 @@ sheet_logic: dict[str, str] = {
     '(BC) North Fork - Ground Switch Chest': 'GS',  # GS
     '(BC) North Fork - Nook Chest': 'BW',  # BW
     '(BC) Platforms - Breakable Wall Chest': 'BW',  # BW
-    '(BC) Platforms - Ledge Chest': 'DJ',  # DJ
+    '(BC) Platforms - Ledge Chest': 'DJ | BCS',  # DJ (or the switch room's platforms, as in the original logic)
     '(BC) South Big Rock Room': 'GSA',  # GS+
     '(BC) South Jump Puzzle Room 2': 'DJ',  # DJ
     '(BC) Specter Hallway - Earth Orb Chest': 'EO',  # EO

@@ -141,6 +141,55 @@ class TestBlobBurgNeedsMonuments(MonsterSanctuaryTestBase):
         self.assertTrue(entry.can_reach(self.multiworld.state))
 
 
+
+class TestKeyDoors(MonsterSanctuaryTestBase):
+    """Opening a locked door uses up a key, and any key of the area fits any of
+    its doors, so every locked door needs all of that area's keys."""
+    run_default_tests = False
+    options = {"underche": True}
+
+    # Entrance through a locked door -> (key item, keys in the area).
+    DOORS = {
+        "MountainPath_Center3 -> MountainPath_Center7": ("Mountain Path Key", 1),
+        "BlueCave_North1 -> BlueCave_Switches": ("Blue Caves Key", 3),
+        "BlueCave_CentralPart -> BlueCave_South1_Upper": ("Blue Caves Key", 3),
+        "BlueCave_CentralPart -> BlueCave_ChampionRoom": ("Blue Caves Key", 3),
+        "StrongholdDungeon_South3 -> StrongholdDungeon_South4": ("Stronghold Dungeon Key", 2),
+        "StrongholdDungeon_East1_NW -> StrongholdDungeon_East1_NE": ("Stronghold Dungeon Key", 2),
+        "AncientWoods_Center2 -> AncientWoods_Center5": ("Ancient Woods Key", 3),
+        "AncientWoods_North2 -> AncientWoods_North3": ("Ancient Woods Key", 3),
+        "MagmaChamber_Center9_Middle -> MagmaChamber_PuppyRoom": ("Magma Chamber Key", 2),
+        "MagmaChamber_AlchemistLab_West -> MagmaChamber_AlchemistLab_East": ("Magma Chamber Key", 2),
+        "MysticalWorkshop_North6 -> MysticalWorkshop_North4_Lower": ("Mystical Workshop Key", 3),
+        "Underworld_EastCatacomb3 -> Underworld_EastCatacomb4": ("Underworld Key", 1),
+    }
+
+    def test_every_door_needs_all_area_keys(self) -> None:
+        from BaseClasses import CollectionState
+        pool = [item for item in self.multiworld.itempool if item.player == self.player]
+        for entrance_name, (key, count) in self.DOORS.items():
+            with self.subTest(entrance_name):
+                self.assertEqual(count, sum(1 for item in pool if item.name == key))
+                entrance = self.multiworld.get_entrance(entrance_name, self.player)
+                state = CollectionState(self.multiworld)
+                for item in pool:
+                    if item.name != key:
+                        state.collect(item, True)
+                for location in self.multiworld.get_locations(self.player):
+                    if location.address is None and location.item and location.item.name != key:
+                        state.collect(location.item, True)   # monster and other events
+                keys = [item for item in pool if item.name == key]
+                for held in range(count):
+                    self.assertFalse(entrance.access_rule(state), f"opens with {held} of {count} keys")
+                    state.collect(keys[held], True)
+                self.assertTrue(entrance.access_rule(state))
+
+    def test_switch_room_platforms(self) -> None:
+        exit_ = self.multiworld.get_entrance("BlueCave_Platforms -> BlueCave_NorthFork_Lower", self.player)
+        self.assertFalse(exit_.access_rule(self.multiworld.state))
+        self.collect_by_name("Double Jump Boots")
+        self.assertTrue(exit_.access_rule(self.multiworld.state))
+
 def _location_areas(test) -> set:
     return {loc.parent_region.name.split("_", 1)[0]
             for loc in test.multiworld.get_locations(test.player) if loc.address is not None}

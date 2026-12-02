@@ -153,6 +153,12 @@ class MonsterSanctuaryWorld(World):
             event.place_locked_item(MonsterSanctuaryItem(MONUMENT_EVENT, ItemClassification.progression, None, self.player))
             anchor.locations.append(event)
 
+        # The switch room behind the Blue Caves key door raises the platforms
+        # in BlueCave_Platforms.
+        event = MonsterSanctuaryLocation(self.player, "Blue Caves Switches", None, regions["BlueCave_Switches"])
+        event.place_locked_item(MonsterSanctuaryItem("Blue Caves Switches Access", ItemClassification.progression, None, self.player))
+        regions["BlueCave_Switches"].locations.append(event)
+
         if self.options.goal.value == Goal.option_mad_lord_and:
             # The client hands over the Key of Power at the champion threshold.
             needed = self.champions_required()

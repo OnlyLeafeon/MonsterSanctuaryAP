@@ -33,6 +33,7 @@ class RuleFactory:
         "BK1": ("Blob Key", 1),
         "ST5": ("Sanctuary Token", 5),
         "BM3": ("Blob Monument Activated", 3),
+        "BCS": ("Blue Caves Switches Access", 1),
     }
 
     obstacle_table = {
@@ -146,7 +147,7 @@ location_logic: dict[str, str] = {
     '(EE) Eternity\'s End - Chest 1': 'DJ & IP',
     # Blue Cave
     '(BC) Platforms - Breakable Wall Chest': 'BW',
-    '(BC) Platforms - Ledge Chest': 'DJ | DL',
+    '(BC) Platforms - Ledge Chest': 'BCS | DJ | DL',
     '(BC) North Fork - East Ledge Chest': 'DJ | DL',
     '(BC) North Fork - Ground Switch Chest': 'GS',
     '(BC) Double Jump Boots Chest': 'DJ | DL',
