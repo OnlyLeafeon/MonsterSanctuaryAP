@@ -90,6 +90,7 @@
     <Compile Include="ArchipelagoClient\MainThread.cs" />
     <Compile Include="ArchipelagoClient\RoomCheckTracker.cs" />
     <Compile Include="Mapping\Locations.cs" />
+    <Compile Include="Mapping\MapPins.cs" />
     <Compile Include="ModMenu\Extensions\NumberExtensions.cs" />
     <Compile Include="ModMenu\ModsMenu.cs" />
     <Compile Include="ModMenu\ModsMenuPlugin.cs" />
@@ -98,6 +99,7 @@
     <Compile Include="MonsterStractuaryAP.cs" />
     <Compile Include="Patches\ChestPatches.cs" />
     <Compile Include="Patches\ExpMultiplierPatch.cs" />
+    <Compile Include="Patches\GameplayFixes.cs" />
     <Compile Include="Patches\MainMenuPatch.cs" />
     <Compile Include="Patches\MapMenuPatch.cs" />
     <Compile Include="Patches\MonsterRandomizer.cs" />
@@ -112,6 +114,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="data\locations.json" />
+    <EmbeddedResource Include="data\map_pins.json" />
   </ItemGroup>
   <ItemGroup>
     <Analyzer Include="..\..\..\..\..\..\..\Program Files %28x86%29\Steam\steamapps\common\Monster Sanctuary\Monster Sanctuary_Data\Managed\UnityEngine.TextRenderingModule.dll" />

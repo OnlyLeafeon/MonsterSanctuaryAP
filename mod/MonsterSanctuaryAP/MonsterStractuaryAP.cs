@@ -28,6 +28,16 @@ namespace MonsterSanctuaryAP
         internal static ConfigEntry<string> CfgPassword;
 
         internal static ConfigEntry<int> CfgExpMultiplier;
+        internal static ConfigEntry<bool> CfgPopupProgression, CfgPopupUseful, CfgPopupFiller, CfgPopupTrap;
+
+        /// <summary>Whether a received item of this kind gets a popup (it always goes into the item feed).</summary>
+        public static bool WantsPopup(Archipelago.MultiClient.Net.Enums.ItemFlags flags)
+        {
+            if ((flags & Archipelago.MultiClient.Net.Enums.ItemFlags.Trap) != 0) return CfgPopupTrap?.Value ?? true;
+            if ((flags & Archipelago.MultiClient.Net.Enums.ItemFlags.Advancement) != 0) return CfgPopupProgression?.Value ?? true;
+            if ((flags & Archipelago.MultiClient.Net.Enums.ItemFlags.NeverExclude) != 0) return CfgPopupUseful?.Value ?? false;
+            return CfgPopupFiller?.Value ?? false;
+        }
 
         // Read by ExpMultiplierPatch; saved in the BepInEx config file.
         public static int _expmult = 1;
@@ -42,6 +52,10 @@ namespace MonsterSanctuaryAP
             CfgPassword = Config.Bind("Connection", "Password", "", "Server password (leave blank if none)");
             CfgExpMultiplier = Config.Bind("Gameplay", "ExpMultiplier", 1, "Multiplies experience from battles (1 = normal)");
             _expmult = Math.Max(1, CfgExpMultiplier.Value);
+            CfgPopupProgression = Config.Bind("Notifications", "PopupProgression", true, "Show a popup for received progression items");
+            CfgPopupUseful = Config.Bind("Notifications", "PopupUseful", false, "Show a popup for received useful items");
+            CfgPopupFiller = Config.Bind("Notifications", "PopupFiller", false, "Show a popup for received filler items");
+            CfgPopupTrap = Config.Bind("Notifications", "PopupTrap", true, "Show a popup for received traps");
 
             ModsMenu.RegisterOptionsEvt += (_, _) =>
             {
@@ -87,6 +101,7 @@ namespace MonsterSanctuaryAP
             GameController.LevelCap = 100;
 
             MonsterSanctuaryAP.Mapping.Locations.Load();
+            MonsterSanctuaryAP.Mapping.MapPins.Load();
             RoomCheckTracker.Load();
 
             CreateUI();
@@ -95,6 +110,7 @@ namespace MonsterSanctuaryAP
         private void Update()
         {
             MainThread.RunPending();
+            GameplayFixes.EnsureSpectralRewards();
             try { ItemGranter.Tick(); }
             catch (Exception ex) { Log.LogError($"[AP] Item delivery failed: {ex}"); }
         }

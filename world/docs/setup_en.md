@@ -27,8 +27,11 @@
 Notable options:
 
 - **Include Underworld / Include Forgotten World** (off by default): when off,
-  chests in that area keep their vanilla contents and are not locations. You
-  can still explore the area, and its monsters still count for logic.
+  that area's chests are not locations and are removed from the game. You can
+  still explore the area, and its monsters still count for logic.
+- **Always drop eggs**: every defeated monster adds its egg to the battle rewards.
+- **Death Link**: losing a battle is sent to the other Death Link players
+  (deaths from others are shown in the item feed).
 - **Type of Monster Randomization / Monster Grouping**: the world decides where
   every monster appears and sends it to the game, so logic and the game agree.
 - **Goal**:
@@ -53,10 +56,15 @@ Notable options:
 - Opening a chest that is a location sends it to the multiworld. If the item is
   for another player, a message says who found what; your own items arrive like
   normal treasure.
-- Received items are given while you are exploring, one popup at a time. Items
-  are tracked in your save file, so reconnecting never gives them twice.
+- Received items go straight into your inventory and are listed in the item
+  feed (top left). Progression items also get a popup, shown once you are
+  standing or swimming; popups per item type can be switched on or off under
+  `[Notifications]` in the config file. Items are tracked in your save file, so
+  reconnecting never gives them twice.
 - Chests opened while disconnected are sent the next time you connect.
-- The map menu lists how many checks are left per area.
+- Map tracker: the minimap shows checks done / total for the current area, map
+  cells with unchecked locations get a marker ("2 Checks"), and the map screen
+  shows the area's checks and your goal.
 - Beating the Mad Lord (or, for *all champions*, the last champion) completes
   your goal. Champion progress is read from your save, so it also counts offline.
 - The EXP multiplier (Options, Mods) defaults to 1x and is saved in the config.

@@ -204,6 +204,7 @@ class MonsterSanctuaryWorld(World):
             "scouhint": self.options.scouhint.value,
             "skillran": self.options.skillran.value,
             "eggdrop": self.options.eggdrop.value,
+            "death_link": self.options.death_link.value,
             # Area key (room-name prefix) -> {vanilla monster name: replacement}.
             "monster_map": self.monster_map,
             # Monster names to offer in place of the four spectral familiars.

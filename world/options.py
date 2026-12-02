@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import Choice, OptionGroup, PerGameCommonOptions, Range, Toggle, OptionSet
+from Options import Choice, DeathLink, OptionGroup, PerGameCommonOptions, Range, Toggle, OptionSet
 
 class Goal(Choice):
     """
@@ -108,6 +108,7 @@ class MonsterSanctuaryOptions(PerGameCommonOptions):
     scouhint: ScoutHints
     skillran: SkillTreeRando
     eggdrop: AlwaysDropEgg
+    death_link: DeathLink
 
 
 option_groups = [

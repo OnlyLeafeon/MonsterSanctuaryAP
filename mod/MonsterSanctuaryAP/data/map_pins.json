@@ -1,0 +1,1965 @@
+{
+ "AbandonedTower_Center10": {
+  "0,0": [
+   4680017
+  ]
+ },
+ "AbandonedTower_Center11": {
+  "0,1": [
+   4680015,
+   4680016
+  ]
+ },
+ "AbandonedTower_Center12": {
+  "0,0": [
+   4680018
+  ]
+ },
+ "AbandonedTower_Center2": {
+  "0,0": [
+   4680007
+  ]
+ },
+ "AbandonedTower_Center3": {
+  "0,0": [
+   4680010
+  ],
+  "0,1": [
+   4680009
+  ],
+  "0,3": [
+   4680008
+  ]
+ },
+ "AbandonedTower_Center5": {
+  "2,0": [
+   4680025
+  ]
+ },
+ "AbandonedTower_Center6": {
+  "0,0": [
+   4680013
+  ]
+ },
+ "AbandonedTower_Center9": {
+  "0,0": [
+   4680014
+  ]
+ },
+ "AbandonedTower_Final": {
+  "1,0": [
+   4680029
+  ]
+ },
+ "AbandonedTower_North3": {
+  "1,0": [
+   4680020
+  ]
+ },
+ "AbandonedTower_North4": {
+  "0,0": [
+   4680019
+  ]
+ },
+ "AbandonedTower_North5": {
+  "0,0": [
+   4680021
+  ]
+ },
+ "AbandonedTower_North7": {
+  "0,1": [
+   4680022
+  ]
+ },
+ "AbandonedTower_NorthHidden": {
+  "0,0": [
+   4680023,
+   4680024
+  ]
+ },
+ "AbandonedTower_South2": {
+  "0,0": [
+   4680001
+  ]
+ },
+ "AbandonedTower_South3": {
+  "0,1": [
+   4680002
+  ]
+ },
+ "AbandonedTower_South5": {
+  "0,1": [
+   4680003
+  ]
+ },
+ "AbandonedTower_South6": {
+  "0,1": [
+   4680006
+  ]
+ },
+ "AbandonedTower_South7": {
+  "0,0": [
+   4680004,
+   4680005
+  ]
+ },
+ "AbandonedTower_South8": {
+  "0,1": [
+   4680012
+  ],
+  "1,0": [
+   4680011
+  ]
+ },
+ "AbandonedTower_SouthHidden1": {
+  "0,0": [
+   4680028
+  ]
+ },
+ "AbandonedTower_SouthHidden2": {
+  "0,0": [
+   4680026,
+   4680027
+  ]
+ },
+ "AncientWoods_Center1": {
+  "1,0": [
+   4600008
+  ],
+  "2,1": [
+   4600009
+  ]
+ },
+ "AncientWoods_Center5": {
+  "1,0": [
+   4600011
+  ]
+ },
+ "AncientWoods_Center6": {
+  "1,0": [
+   4600018
+  ]
+ },
+ "AncientWoods_Center7": {
+  "1,0": [
+   4600023
+  ]
+ },
+ "AncientWoods_DarkRoom": {
+  "1,0": [
+   4600024
+  ]
+ },
+ "AncientWoods_DarkRoom2": {
+  "0,0": [
+   4600029
+  ]
+ },
+ "AncientWoods_DoorPuzzle": {
+  "0,0": [
+   4600007
+  ],
+  "0,1": [
+   4600005,
+   4600006
+  ]
+ },
+ "AncientWoods_East1": {
+  "0,1": [
+   4600022
+  ]
+ },
+ "AncientWoods_East4": {
+  "0,1": [
+   4600032,
+   4600033
+  ],
+  "0,2": [
+   4600034
+  ]
+ },
+ "AncientWoods_North3": {
+  "1,0": [
+   4600020,
+   4600021
+  ]
+ },
+ "AncientWoods_North5": {
+  "0,0": [
+   4600019
+  ]
+ },
+ "AncientWoods_South1": {
+  "0,2": [
+   4600038
+  ]
+ },
+ "AncientWoods_South3": {
+  "0,0": [
+   4600027,
+   4600028
+  ]
+ },
+ "AncientWoods_South4": {
+  "0,0": [
+   4600035
+  ]
+ },
+ "AncientWoods_SouthHidden1": {
+  "0,0": [
+   4600002
+  ],
+  "2,0": [
+   4600039
+  ]
+ },
+ "AncientWoods_SouthHidden3": {
+  "0,3": [
+   4600036
+  ]
+ },
+ "AncientWoods_TorchesRoom": {
+  "0,0": [
+   4600025,
+   4600026
+  ]
+ },
+ "AncientWoods_TreeOfEvolution": {
+  "0,0": [
+   4600010
+  ]
+ },
+ "AncientWoods_West1": {
+  "2,0": [
+   4600017
+  ]
+ },
+ "AncientWoods_West3": {
+  "0,0": [
+   4600016
+  ]
+ },
+ "AncientWoods_West4": {
+  "1,0": [
+   4600013
+  ]
+ },
+ "AncientWoods_West5": {
+  "1,0": [
+   4600012
+  ]
+ },
+ "AncientWoods_West6": {
+  "0,1": [
+   4600040
+  ],
+  "1,0": [
+   4600003
+  ]
+ },
+ "AncientWoods_WestDescent": {
+  "0,3": [
+   4600037
+  ]
+ },
+ "AncientWoods_WestDescent2": {
+  "0,0": [
+   4600030,
+   4600031
+  ]
+ },
+ "AncientWoods_WestDescent3": {
+  "1,1": [
+   4600001
+  ]
+ },
+ "AncientWoods_WestHidden": {
+  "0,0": [
+   4600015
+  ]
+ },
+ "AncientWoods_WestHidden2": {
+  "0,0": [
+   4600004
+  ]
+ },
+ "AncientWoods_WestJumpPuzzle": {
+  "0,0": [
+   4600014
+  ]
+ },
+ "BlobBurg_Center1": {
+  "0,3": [
+   4690004
+  ]
+ },
+ "BlobBurg_Center2": {
+  "0,0": [
+   4690006
+  ],
+  "2,0": [
+   4690005
+  ]
+ },
+ "BlobBurg_Center3": {
+  "0,0": [
+   4690009
+  ]
+ },
+ "BlobBurg_Center4": {
+  "0,0": [
+   4690010
+  ]
+ },
+ "BlobBurg_Champion": {
+  "0,0": [
+   4690018
+  ]
+ },
+ "BlobBurg_East2": {
+  "0,2": [
+   4690001
+  ]
+ },
+ "BlobBurg_East3": {
+  "1,0": [
+   4690003
+  ]
+ },
+ "BlobBurg_East4": {
+  "0,1": [
+   4690007
+  ]
+ },
+ "BlobBurg_East5": {
+  "1,0": [
+   4690008
+  ]
+ },
+ "BlobBurg_EastHidden": {
+  "0,0": [
+   4690002
+  ]
+ },
+ "BlobBurg_South2": {
+  "0,0": [
+   4690012
+  ],
+  "0,1": [
+   4690011
+  ],
+  "1,0": [
+   4690013
+  ]
+ },
+ "BlobBurg_West1": {
+  "0,0": [
+   4690014
+  ],
+  "1,0": [
+   4690015
+  ],
+  "2,0": [
+   4690016
+  ]
+ },
+ "BlobBurg_West2": {
+  "0,3": [
+   4690017
+  ]
+ },
+ "BlobBurg_Worms": {
+  "0,0": [
+   4690019
+  ],
+  "2,1": [
+   4690020
+  ]
+ },
+ "BlueCave_AquaEntrance": {
+  "0,0": [
+   4580032
+  ],
+  "1,0": [
+   4580031
+  ]
+ },
+ "BlueCave_CentralPart": {
+  "0,1": [
+   4580018
+  ],
+  "1,2": [
+   4580019,
+   4580020
+  ]
+ },
+ "BlueCave_Chains2": {
+  "0,0": [
+   4580023,
+   4580024
+  ]
+ },
+ "BlueCave_ChampionRoom2": {
+  "0,0": [
+   4580028
+  ]
+ },
+ "BlueCave_East3": {
+  "1,0": [
+   4580010,
+   4580011
+  ]
+ },
+ "BlueCave_East4": {
+  "0,0": [
+   4580021,
+   4580022
+  ]
+ },
+ "BlueCave_NorthFork": {
+  "0,1": [
+   4580007
+  ],
+  "0,2": [
+   4580005,
+   4580037
+  ],
+  "1,0": [
+   4580006
+  ],
+  "1,2": [
+   4580004
+  ]
+ },
+ "BlueCave_Platforms": {
+  "0,0": [
+   4580002,
+   4580003
+  ],
+  "1,0": [
+   4580001
+  ]
+ },
+ "BlueCave_South1": {
+  "0,0": [
+   4580012
+  ]
+ },
+ "BlueCave_South2": {
+  "1,0": [
+   4580013
+  ]
+ },
+ "BlueCave_South3": {
+  "0,1": [
+   4580017
+  ],
+  "1,1": [
+   4580016
+  ]
+ },
+ "BlueCave_South4": {
+  "0,0": [
+   4580015
+  ]
+ },
+ "BlueCave_South6": {
+  "0,0": [
+   4580014
+  ]
+ },
+ "BlueCave_West1": {
+  "0,0": [
+   4580008
+  ],
+  "1,0": [
+   4580009
+  ]
+ },
+ "BlueCave_West2": {
+  "0,0": [
+   4580033
+  ]
+ },
+ "BlueCave_WestHidden": {
+  "0,0": [
+   4580034
+  ]
+ },
+ "BlueCave_WestStairwell2": {
+  "0,0": [
+   4580025
+  ]
+ },
+ "BlueCave_WestWaters2": {
+  "0,0": [
+   4580027
+  ],
+  "1,0": [
+   4580026
+  ]
+ },
+ "BlueCave_WestWaters5": {
+  "1,0": [
+   4580038
+  ]
+ },
+ "BlueCave_WestWaters7": {
+  "0,0": [
+   4580035,
+   4580036
+  ]
+ },
+ "BlueCave_WestWatersHidden": {
+  "0,0": [
+   4580039,
+   4580040
+  ]
+ },
+ "BlueCave_WestWatersHidden2": {
+  "0,0": [
+   4580029,
+   4580030
+  ]
+ },
+ "ForgottenWorld_Caves1": {
+  "0,2": [
+   4640009
+  ]
+ },
+ "ForgottenWorld_Caves12": {
+  "0,0": [
+   4640059
+  ]
+ },
+ "ForgottenWorld_Caves2": {
+  "1,0": [
+   4640035
+  ]
+ },
+ "ForgottenWorld_Caves4": {
+  "0,1": [
+   4640060
+  ]
+ },
+ "ForgottenWorld_Caves5": {
+  "0,1": [
+   4640006
+  ],
+  "0,2": [
+   4640007
+  ],
+  "0,3": [
+   4640008
+  ]
+ },
+ "ForgottenWorld_Caves6": {
+  "0,1": [
+   4640019
+  ],
+  "1,2": [
+   4640018
+  ]
+ },
+ "ForgottenWorld_Caves9": {
+  "1,0": [
+   4640005
+  ]
+ },
+ "ForgottenWorld_CavesStudy": {
+  "0,0": [
+   4640004
+  ]
+ },
+ "ForgottenWorld_Climb1": {
+  "0,2": [
+   4640042
+  ]
+ },
+ "ForgottenWorld_Climb2": {
+  "0,0": [
+   4640043
+  ],
+  "0,2": [
+   4640044
+  ],
+  "0,3": [
+   4640045
+  ]
+ },
+ "ForgottenWorld_Climb3": {
+  "0,0": [
+   4640046
+  ]
+ },
+ "ForgottenWorld_Climb4": {
+  "0,0": [
+   4640048,
+   4640052
+  ],
+  "0,1": [
+   4640049
+  ],
+  "2,0": [
+   4640047
+  ],
+  "2,2": [
+   4640050,
+   4640051
+  ]
+ },
+ "ForgottenWorld_Climb5": {
+  "0,0": [
+   4640055
+  ]
+ },
+ "ForgottenWorld_ClimbPuzzle": {
+  "0,0": [
+   4640040
+  ],
+  "0,1": [
+   4640041
+  ]
+ },
+ "ForgottenWorld_ClimbSide": {
+  "0,0": [
+   4640054
+  ],
+  "3,0": [
+   4640053
+  ]
+ },
+ "ForgottenWorld_DarkRoom": {
+  "0,1": [
+   4640020
+  ]
+ },
+ "ForgottenWorld_DracomerLair": {
+  "0,1": [
+   4640024
+  ]
+ },
+ "ForgottenWorld_FallHidden": {
+  "0,0": [
+   4640029,
+   4640030,
+   4640031
+  ]
+ },
+ "ForgottenWorld_Jungle1": {
+  "1,0": [
+   4640010
+  ],
+  "1,1": [
+   4640011
+  ]
+ },
+ "ForgottenWorld_Jungle3": {
+  "2,1": [
+   4640057
+  ]
+ },
+ "ForgottenWorld_Jungle5": {
+  "1,0": [
+   4640036
+  ]
+ },
+ "ForgottenWorld_Jungle6": {
+  "0,2": [
+   4640037
+  ],
+  "1,1": [
+   4640038,
+   4640039
+  ]
+ },
+ "ForgottenWorld_JungleHidden": {
+  "0,0": [
+   4640056
+  ]
+ },
+ "ForgottenWorld_MCPath1": {
+  "0,1": [
+   4640003
+  ]
+ },
+ "ForgottenWorld_MCPath2": {
+  "0,0": [
+   4640002
+  ]
+ },
+ "ForgottenWorld_MCPath3": {
+  "0,1": [
+   4640001
+  ]
+ },
+ "ForgottenWorld_TarPits1": {
+  "0,0": [
+   4640012
+  ]
+ },
+ "ForgottenWorld_TarPits3": {
+  "0,0": [
+   4640014
+  ],
+  "0,1": [
+   4640013
+  ]
+ },
+ "ForgottenWorld_TarPits4": {
+  "1,0": [
+   4640015
+  ],
+  "3,0": [
+   4640061
+  ]
+ },
+ "ForgottenWorld_TarPits5": {
+  "0,1": [
+   4640027
+  ]
+ },
+ "ForgottenWorld_TarPits8": {
+  "1,1": [
+   4640016
+  ]
+ },
+ "ForgottenWorld_TarPits9": {
+  "2,0": [
+   4640028
+  ]
+ },
+ "ForgottenWorld_TerradrileLair1": {
+  "0,1": [
+   4640034
+  ]
+ },
+ "ForgottenWorld_TerradrileLair2": {
+  "1,0": [
+   4640032
+  ],
+  "2,0": [
+   4640033
+  ]
+ },
+ "ForgottenWorld_Waters1": {
+  "0,1": [
+   4640062
+  ],
+  "0,3": [
+   4640021
+  ]
+ },
+ "ForgottenWorld_Waters2": {
+  "0,0": [
+   4640023
+  ],
+  "0,1": [
+   4640022
+  ]
+ },
+ "ForgottenWorld_Waters5": {
+  "1,0": [
+   4640026
+  ],
+  "1,1": [
+   4640025
+  ]
+ },
+ "ForgottenWorld_WatersHidden": {
+  "0,0": [
+   4640058
+  ]
+ },
+ "ForgottenWorld_WorldTree": {
+  "0,1": [
+   4640017
+  ]
+ },
+ "HorizonBeach_Center1": {
+  "0,0": [
+   4650005
+  ]
+ },
+ "HorizonBeach_Center2": {
+  "0,1": [
+   4650017
+  ],
+  "2,1": [
+   4650018
+  ]
+ },
+ "HorizonBeach_Center3": {
+  "0,1": [
+   4650039
+  ],
+  "1,0": [
+   4650019
+  ]
+ },
+ "HorizonBeach_Center4": {
+  "0,0": [
+   4650020
+  ],
+  "1,0": [
+   4650021
+  ]
+ },
+ "HorizonBeach_Center5": {
+  "1,0": [
+   4650034
+  ],
+  "1,1": [
+   4650033
+  ]
+ },
+ "HorizonBeach_Center6": {
+  "0,1": [
+   4650022
+  ]
+ },
+ "HorizonBeach_Champion": {
+  "0,0": [
+   4650010,
+   4650011
+  ]
+ },
+ "HorizonBeach_East1": {
+  "1,1": [
+   4650040
+  ]
+ },
+ "HorizonBeach_East2": {
+  "0,2": [
+   4650027,
+   4650041
+  ],
+  "2,0": [
+   4650030
+  ],
+  "2,2": [
+   4650029
+  ],
+  "2,3": [
+   4650028
+  ]
+ },
+ "HorizonBeach_East3": {
+  "0,0": [
+   4650032
+  ]
+ },
+ "HorizonBeach_East5": {
+  "1,0": [
+   4650025
+  ],
+  "2,0": [
+   4650026
+  ]
+ },
+ "HorizonBeach_East6": {
+  "0,0": [
+   4650024
+  ],
+  "1,0": [
+   4650023
+  ]
+ },
+ "HorizonBeach_EastChampion": {
+  "0,0": [
+   4650037
+  ],
+  "1,0": [
+   4650036
+  ]
+ },
+ "HorizonBeach_EastHidden": {
+  "0,0": [
+   4650035
+  ]
+ },
+ "HorizonBeach_FWEntrance1": {
+  "0,1": [
+   4650012
+  ]
+ },
+ "HorizonBeach_Fisher": {
+  "3,0": [
+   4650031
+  ]
+ },
+ "HorizonBeach_Labyrinth": {
+  "0,0": [
+   4650015
+  ],
+  "2,0": [
+   4650016
+  ]
+ },
+ "HorizonBeach_Pit": {
+  "1,0": [
+   4650038
+  ]
+ },
+ "HorizonBeach_South4": {
+  "0,0": [
+   4650006
+  ]
+ },
+ "HorizonBeach_South6": {
+  "0,0": [
+   4650013
+  ],
+  "1,0": [
+   4650014
+  ]
+ },
+ "HorizonBeach_TreasureCave2": {
+  "0,3": [
+   4650007
+  ]
+ },
+ "HorizonBeach_TreasureCave3": {
+  "0,0": [
+   4650008
+  ]
+ },
+ "HorizonBeach_TreasureCave5": {
+  "1,0": [
+   4650009
+  ]
+ },
+ "HorizonBeach_West1": {
+  "1,0": [
+   4650001
+  ]
+ },
+ "HorizonBeach_West3": {
+  "0,1": [
+   4650003
+  ],
+  "1,1": [
+   4650002
+  ]
+ },
+ "HorizonBeach_West4": {
+  "0,0": [
+   4650004
+  ]
+ },
+ "KeeperStronghold_EndOfTime": {
+  "4,2": [
+   4570005,
+   4570006
+  ]
+ },
+ "KeeperStronghold_Storage": {
+  "1,0": [
+   4570003,
+   4570004
+  ]
+ },
+ "KeeperStronghold_WestStairwell": {
+  "0,2": [
+   4570002
+  ]
+ },
+ "KeeperStronghold_WestTowers": {
+  "0,0": [
+   4570001
+  ]
+ },
+ "MagmaChamber_Center10": {
+  "0,0": [
+   4630015
+  ]
+ },
+ "MagmaChamber_Center11": {
+  "1,0": [
+   4630037
+  ],
+  "1,1": [
+   4630038
+  ]
+ },
+ "MagmaChamber_Center2": {
+  "0,0": [
+   4630028
+  ],
+  "1,1": [
+   4630029
+  ]
+ },
+ "MagmaChamber_Center3": {
+  "0,0": [
+   4630004
+  ]
+ },
+ "MagmaChamber_Center4": {
+  "0,0": [
+   4630005,
+   4630006
+  ]
+ },
+ "MagmaChamber_Center5": {
+  "0,0": [
+   4630027
+  ]
+ },
+ "MagmaChamber_Center6": {
+  "0,0": [
+   4630024
+  ]
+ },
+ "MagmaChamber_Center7": {
+  "0,0": [
+   4630025
+  ]
+ },
+ "MagmaChamber_Center9": {
+  "0,1": [
+   4630026
+  ]
+ },
+ "MagmaChamber_CenterMagmaRoom": {
+  "0,0": [
+   4630030,
+   4630031
+  ]
+ },
+ "MagmaChamber_Champion": {
+  "0,0": [
+   4630023
+  ]
+ },
+ "MagmaChamber_Champion2": {
+  "0,0": [
+   4630016
+  ],
+  "2,0": [
+   4630017
+  ]
+ },
+ "MagmaChamber_East1": {
+  "0,1": [
+   4630014
+  ]
+ },
+ "MagmaChamber_East2": {
+  "0,0": [
+   4630013
+  ]
+ },
+ "MagmaChamber_North1": {
+  "1,0": [
+   4630009
+  ]
+ },
+ "MagmaChamber_North3": {
+  "0,1": [
+   4630010
+  ]
+ },
+ "MagmaChamber_North5": {
+  "0,2": [
+   4630011
+  ]
+ },
+ "MagmaChamber_North7": {
+  "1,1": [
+   4630012
+  ]
+ },
+ "MagmaChamber_South2": {
+  "1,0": [
+   4630032
+  ]
+ },
+ "MagmaChamber_South3": {
+  "2,0": [
+   4630021
+  ]
+ },
+ "MagmaChamber_South4": {
+  "0,1": [
+   4630039
+  ]
+ },
+ "MagmaChamber_South5": {
+  "0,0": [
+   4630020
+  ],
+  "0,2": [
+   4630018
+  ],
+  "0,3": [
+   4630019
+  ]
+ },
+ "MagmaChamber_South7": {
+  "1,0": [
+   4630033
+  ]
+ },
+ "MagmaChamber_South8": {
+  "0,0": [
+   4630034,
+   4630035
+  ]
+ },
+ "MagmaChamber_South9": {
+  "2,0": [
+   4630036
+  ]
+ },
+ "MagmaChamber_TarPit": {
+  "1,0": [
+   4630022
+  ]
+ },
+ "MagmaChamber_West1": {
+  "2,0": [
+   4630001
+  ]
+ },
+ "MagmaChamber_West2": {
+  "0,0": [
+   4630003
+  ]
+ },
+ "MagmaChamber_West4": {
+  "0,0": [
+   4630007
+  ],
+  "0,1": [
+   4630008
+  ]
+ },
+ "MagmaChamber_West6": {
+  "0,0": [
+   4630002
+  ]
+ },
+ "MountainPath_Center1": {
+  "0,0": [
+   4560008
+  ]
+ },
+ "MountainPath_Center2": {
+  "1,0": [
+   4560009,
+   4560010
+  ]
+ },
+ "MountainPath_Center3": {
+  "0,0": [
+   4560012,
+   4560013
+  ],
+  "0,1": [
+   4560011
+  ],
+  "1,0": [
+   4560014
+  ]
+ },
+ "MountainPath_Center4": {
+  "1,0": [
+   4560015,
+   4560016
+  ]
+ },
+ "MountainPath_Center5": {
+  "0,1": [
+   4560017
+  ],
+  "1,0": [
+   4560018
+  ]
+ },
+ "MountainPath_Center6": {
+  "0,0": [
+   4560028,
+   4560029
+  ],
+  "0,1": [
+   4560027,
+   4560030
+  ]
+ },
+ "MountainPath_Center7": {
+  "0,0": [
+   4560032
+  ]
+ },
+ "MountainPath_North3": {
+  "0,0": [
+   4560001
+  ],
+  "0,1": [
+   4560002
+  ],
+  "1,0": [
+   4560004
+  ],
+  "1,1": [
+   4560003
+  ]
+ },
+ "MountainPath_North5": {
+  "0,0": [
+   4560007
+  ],
+  "0,1": [
+   4560006
+  ],
+  "0,3": [
+   4560005
+  ]
+ },
+ "MountainPath_North6": {
+  "0,0": [
+   4560022,
+   4560023
+  ]
+ },
+ "MountainPath_North7": {
+  "0,0": [
+   4560034
+  ]
+ },
+ "MountainPath_NorthHidden": {
+  "0,0": [
+   4560035
+  ]
+ },
+ "MountainPath_SnowyEntrance2": {
+  "0,0": [
+   4560033
+  ]
+ },
+ "MountainPath_West1": {
+  "1,0": [
+   4560019
+  ]
+ },
+ "MountainPath_West2": {
+  "0,0": [
+   4560021
+  ],
+  "0,3": [
+   4560020
+  ]
+ },
+ "MountainPath_West4": {
+  "0,1": [
+   4560026
+  ],
+  "1,0": [
+   4560025
+  ],
+  "1,1": [
+   4560024
+  ]
+ },
+ "MountainPath_WestHidden": {
+  "0,0": [
+   4560031
+  ]
+ },
+ "MountainPath_WestHidden2": {
+  "0,0": [
+   4560036
+  ]
+ },
+ "MysticalWorkshop_Center3": {
+  "0,1": [
+   4670017
+  ],
+  "1,1": [
+   4670018
+  ]
+ },
+ "MysticalWorkshop_Center4": {
+  "0,1": [
+   4670007
+  ]
+ },
+ "MysticalWorkshop_Center5": {
+  "0,0": [
+   4670008
+  ],
+  "0,2": [
+   4670010
+  ],
+  "1,1": [
+   4670009
+  ]
+ },
+ "MysticalWorkshop_Center6": {
+  "0,0": [
+   4670005
+  ]
+ },
+ "MysticalWorkshop_Center7": {
+  "0,0": [
+   4670012
+  ],
+  "0,1": [
+   4670013
+  ]
+ },
+ "MysticalWorkshop_Center8": {
+  "1,2": [
+   4670014
+  ]
+ },
+ "MysticalWorkshop_Center9": {
+  "0,0": [
+   4670011
+  ]
+ },
+ "MysticalWorkshop_East1": {
+  "0,1": [
+   4670019
+  ]
+ },
+ "MysticalWorkshop_East2": {
+  "0,0": [
+   4670021
+  ]
+ },
+ "MysticalWorkshop_East3": {
+  "0,0": [
+   4670020
+  ]
+ },
+ "MysticalWorkshop_Hidden": {
+  "0,0": [
+   4670029,
+   4670030,
+   4670031
+  ]
+ },
+ "MysticalWorkshop_North1": {
+  "0,0": [
+   4670026
+  ],
+  "1,1": [
+   4670027
+  ]
+ },
+ "MysticalWorkshop_North2": {
+  "0,0": [
+   4670022
+  ]
+ },
+ "MysticalWorkshop_North3": {
+  "0,0": [
+   4670025
+  ]
+ },
+ "MysticalWorkshop_North4": {
+  "0,1": [
+   4670024
+  ],
+  "1,0": [
+   4670023
+  ]
+ },
+ "MysticalWorkshop_North6": {
+  "0,1": [
+   4670028
+  ]
+ },
+ "MysticalWorkshop_South4": {
+  "1,0": [
+   4670003,
+   4670004
+  ]
+ },
+ "MysticalWorkshop_South5": {
+  "0,0": [
+   4670001,
+   4670002
+  ]
+ },
+ "MysticalWorkshop_South6": {
+  "0,0": [
+   4670032
+  ]
+ },
+ "MysticalWorkshop_West2": {
+  "1,0": [
+   4670015,
+   4670016
+  ]
+ },
+ "MysticalWorkshop_West3": {
+  "1,0": [
+   4670006
+  ]
+ },
+ "SnowyPeaks_ChampionRoom": {
+  "1,0": [
+   4610038
+  ]
+ },
+ "SnowyPeaks_East2": {
+  "0,0": [
+   4610001
+  ],
+  "0,1": [
+   4610002
+  ],
+  "1,1": [
+   4610003
+  ]
+ },
+ "SnowyPeaks_East3": {
+  "0,0": [
+   4610005,
+   4610006
+  ],
+  "2,1": [
+   4610004
+  ]
+ },
+ "SnowyPeaks_East4": {
+  "0,0": [
+   4610007
+  ],
+  "1,1": [
+   4610040
+  ]
+ },
+ "SnowyPeaks_East5": {
+  "0,0": [
+   4610008
+  ]
+ },
+ "SnowyPeaks_EastDark": {
+  "0,0": [
+   4610041,
+   4610042
+  ]
+ },
+ "SnowyPeaks_EastMountain1": {
+  "0,1": [
+   4610021
+  ],
+  "1,1": [
+   4610020
+  ]
+ },
+ "SnowyPeaks_EastMountain2": {
+  "1,0": [
+   4610031
+  ],
+  "1,1": [
+   4610030
+  ],
+  "1,2": [
+   4610029
+  ]
+ },
+ "SnowyPeaks_EastMountain3": {
+  "0,0": [
+   4610026
+  ],
+  "1,1": [
+   4610025
+  ],
+  "1,2": [
+   4610024
+  ]
+ },
+ "SnowyPeaks_EastMountain4": {
+  "0,0": [
+   4610022
+  ]
+ },
+ "SnowyPeaks_EastMountain5": {
+  "0,0": [
+   4610023
+  ],
+  "0,1": [
+   4610043
+  ]
+ },
+ "SnowyPeaks_EastMountainTop": {
+  "0,0": [
+   4610032
+  ]
+ },
+ "SnowyPeaks_HighChallenge": {
+  "0,1": [
+   4610028
+  ],
+  "0,2": [
+   4610027
+  ]
+ },
+ "SnowyPeaks_Lake": {
+  "0,0": [
+   4610035
+  ],
+  "0,1": [
+   4610036,
+   4610037
+  ]
+ },
+ "SnowyPeaks_SunPalaceEntrance": {
+  "0,2": [
+   4610044
+  ]
+ },
+ "SnowyPeaks_West2": {
+  "1,1": [
+   4610034
+  ]
+ },
+ "SnowyPeaks_West3": {
+  "0,0": [
+   4610010
+  ],
+  "0,1": [
+   4610011
+  ],
+  "1,0": [
+   4610009
+  ]
+ },
+ "SnowyPeaks_West4": {
+  "0,2": [
+   4610014
+  ]
+ },
+ "SnowyPeaks_West5": {
+  "0,0": [
+   4610012
+  ],
+  "0,1": [
+   4610013
+  ]
+ },
+ "SnowyPeaks_WestDark": {
+  "0,0": [
+   4610039
+  ]
+ },
+ "SnowyPeaks_WestMountain2": {
+  "0,0": [
+   4610015
+  ]
+ },
+ "SnowyPeaks_WestMountain3": {
+  "0,0": [
+   4610016
+  ],
+  "0,1": [
+   4610017
+  ]
+ },
+ "SnowyPeaks_WestMountain6": {
+  "0,0": [
+   4610033
+  ]
+ },
+ "SnowyPeaks_WestMountain7": {
+  "0,2": [
+   4610046
+  ],
+  "1,0": [
+   4610045
+  ],
+  "1,1": [
+   4610018
+  ]
+ },
+ "SnowyPeaks_WestMountainSecret": {
+  "0,0": [
+   4610019
+  ]
+ },
+ "StrongholdDungeon_Central1": {
+  "1,1": [
+   4590034
+  ]
+ },
+ "StrongholdDungeon_Central3": {
+  "1,1": [
+   4590010
+  ],
+  "1,2": [
+   4590009
+  ]
+ },
+ "StrongholdDungeon_Central5": {
+  "0,1": [
+   4590027
+  ]
+ },
+ "StrongholdDungeon_CentralHidden": {
+  "0,0": [
+   4590026
+  ]
+ },
+ "StrongholdDungeon_East1": {
+  "0,0": [
+   4590018
+  ],
+  "1,0": [
+   4590020
+  ],
+  "1,1": [
+   4590019
+  ]
+ },
+ "StrongholdDungeon_East3": {
+  "0,1": [
+   4590024
+  ]
+ },
+ "StrongholdDungeon_East5": {
+  "0,0": [
+   4590025
+  ]
+ },
+ "StrongholdDungeon_EastHidden": {
+  "0,0": [
+   4590023
+  ]
+ },
+ "StrongholdDungeon_EastKeys": {
+  "0,0": [
+   4590021,
+   4590022
+  ]
+ },
+ "StrongholdDungeon_Hidden1": {
+  "0,0": [
+   4590014
+  ],
+  "1,0": [
+   4590011,
+   4590012,
+   4590013
+  ]
+ },
+ "StrongholdDungeon_Jail": {
+  "0,0": [
+   4590001
+  ],
+  "0,1": [
+   4590002
+  ]
+ },
+ "StrongholdDungeon_JailHidden": {
+  "0,0": [
+   4590003
+  ]
+ },
+ "StrongholdDungeon_Library2": {
+  "0,0": [
+   4590032,
+   4590033
+  ]
+ },
+ "StrongholdDungeon_North2": {
+  "0,1": [
+   4590004
+  ]
+ },
+ "StrongholdDungeon_North4": {
+  "0,1": [
+   4590031
+  ]
+ },
+ "StrongholdDungeon_North5": {
+  "1,0": [
+   4590028
+  ]
+ },
+ "StrongholdDungeon_North6": {
+  "0,1": [
+   4590006
+  ]
+ },
+ "StrongholdDungeon_NorthHidden": {
+  "0,0": [
+   4590005
+  ]
+ },
+ "StrongholdDungeon_South1": {
+  "0,0": [
+   4590015
+  ]
+ },
+ "StrongholdDungeon_South4": {
+  "0,2": [
+   4590029
+  ]
+ },
+ "StrongholdDungeon_West1": {
+  "0,0": [
+   4590007,
+   4590008
+  ]
+ },
+ "StrongholdDungeon_West3": {
+  "0,1": [
+   4590030
+  ]
+ },
+ "StrongholdDungeon_West4": {
+  "1,0": [
+   4590016
+  ]
+ },
+ "StrongholdDungeon_WestHidden": {
+  "0,0": [
+   4590017
+  ]
+ },
+ "SunPalace_Center": {
+  "1,2": [
+   4620020
+  ]
+ },
+ "SunPalace_East1": {
+  "1,0": [
+   4620015,
+   4620016,
+   4620017
+  ]
+ },
+ "SunPalace_East2": {
+  "1,0": [
+   4620018
+  ]
+ },
+ "SunPalace_East3": {
+  "1,0": [
+   4620013
+  ],
+  "2,0": [
+   4620014
+  ]
+ },
+ "SunPalace_East4": {
+  "1,0": [
+   4620019
+  ]
+ },
+ "SunPalace_EastSewers2": {
+  "0,0": [
+   4620032
+  ]
+ },
+ "SunPalace_EastSewers4": {
+  "0,1": [
+   4620012
+  ]
+ },
+ "SunPalace_EastSewers6": {
+  "0,1": [
+   4620029
+  ],
+  "1,1": [
+   4620030
+  ]
+ },
+ "SunPalace_South1": {
+  "0,1": [
+   4620009
+  ],
+  "1,0": [
+   4620010,
+   4620011
+  ],
+  "1,2": [
+   4620007,
+   4620008
+  ]
+ },
+ "SunPalace_South3": {
+  "0,0": [
+   4620005,
+   4620006
+  ]
+ },
+ "SunPalace_West1": {
+  "0,0": [
+   4620002
+  ],
+  "0,1": [
+   4620001
+  ]
+ },
+ "SunPalace_West2": {
+  "1,2": [
+   4620003
+  ]
+ },
+ "SunPalace_West3": {
+  "0,0": [
+   4620004
+  ]
+ },
+ "SunPalace_West4": {
+  "0,0": [
+   4620026
+  ],
+  "1,0": [
+   4620028
+  ],
+  "2,1": [
+   4620027
+  ]
+ },
+ "SunPalace_WestSewers1": {
+  "1,0": [
+   4620021
+  ]
+ },
+ "SunPalace_WestSewers4": {
+  "0,1": [
+   4620022,
+   4620023
+  ]
+ },
+ "SunPalace_WestSewersSecret": {
+  "0,0": [
+   4620024,
+   4620025
+  ]
+ },
+ "SunPalace_WestSewersSecret2": {
+  "0,0": [
+   4620031
+  ]
+ },
+ "Underworld_Center2": {
+  "1,2": [
+   4660014
+  ]
+ },
+ "Underworld_Center3": {
+  "0,0": [
+   4660010
+  ]
+ },
+ "Underworld_CenterHidden": {
+  "0,0": [
+   4660021,
+   4660022
+  ]
+ },
+ "Underworld_East3": {
+  "0,1": [
+   4660028
+  ],
+  "1,1": [
+   4660027
+  ]
+ },
+ "Underworld_East4": {
+  "1,0": [
+   4660026
+  ]
+ },
+ "Underworld_East5": {
+  "1,0": [
+   4660001
+  ]
+ },
+ "Underworld_EastCatacomb10": {
+  "1,1": [
+   4660024
+  ],
+  "2,1": [
+   4660025
+  ]
+ },
+ "Underworld_EastCatacomb3": {
+  "0,1": [
+   4660005
+  ]
+ },
+ "Underworld_EastCatacomb4": {
+  "0,0": [
+   4660004
+  ]
+ },
+ "Underworld_EastCatacomb5": {
+  "0,0": [
+   4660023
+  ]
+ },
+ "Underworld_EastCatacomb6": {
+  "0,0": [
+   4660003
+  ],
+  "1,0": [
+   4660002
+  ]
+ },
+ "Underworld_EastCatacomb9": {
+  "0,1": [
+   4660006,
+   4660007
+  ]
+ },
+ "Underworld_West1": {
+  "0,1": [
+   4660019
+  ]
+ },
+ "Underworld_West6": {
+  "0,1": [
+   4660020
+  ]
+ },
+ "Underworld_WestCatacomb1": {
+  "0,1": [
+   4660011
+  ]
+ },
+ "Underworld_WestCatacomb10": {
+  "0,0": [
+   4660029,
+   4660030
+  ]
+ },
+ "Underworld_WestCatacomb3": {
+  "1,1": [
+   4660012
+  ]
+ },
+ "Underworld_WestCatacomb4": {
+  "0,0": [
+   4660009
+  ],
+  "2,0": [
+   4660008
+  ]
+ },
+ "Underworld_WestCatacomb7": {
+  "1,0": [
+   4660013
+  ]
+ },
+ "Underworld_WestCatacomb9": {
+  "0,0": [
+   4660016
+  ],
+  "0,1": [
+   4660018
+  ],
+  "2,0": [
+   4660015,
+   4660017
+  ]
+ }
+}

@@ -84,11 +84,10 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             if (goal == 1 && !ProgressManager.Instance.GetBool(KeyOfPowerGivenKey))
             {
                 int required = ApState.Authenticated ? ApState.ChampionsRequired : ProgressManager.Instance.GetInt(ChampionsRequiredKey);
-                if (required > 0 && defeated >= required && GameStateManager.Instance != null && GameStateManager.Instance.IsExploring() &&
-                    !(UIController.Instance?.PopupController?.IsOpen ?? true))
+                if (required > 0 && defeated >= required && GameStateManager.Instance != null && GameStateManager.Instance.IsExploring())
                 {
                     ProgressManager.Instance.SetBool(KeyOfPowerGivenKey, true, false);
-                    Grant("Key of Power", showPopup: true);
+                    GrantWithPopup("Key of Power");
                     MonsterSanctuaryAPPlugin.Log.LogInfo($"[AP] {defeated} champions defeated: Key of Power given");
                 }
             }
@@ -129,19 +128,70 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             }
 
             if (GameStateManager.Instance == null || !GameStateManager.Instance.IsExploring()) return;
-            if (UIController.Instance?.PopupController != null && UIController.Instance.PopupController.IsOpen) return;
 
+            // Items go straight into the inventory and the item feed. A popup
+            // (if enabled for that kind of item) waits until the player is
+            // standing or swimming: a popup freezes input but not gravity, so
+            // opening one mid-jump left the player falling.
             var received = ApState.Session.Items.AllItemsReceived;
             int applied = ProgressManager.Instance.GetInt(AppliedKey);
-            if (applied >= received.Count) return;
+            for (int n = 0; n < 10 && applied < received.Count; n++, applied++)
+            {
+                ProgressManager.Instance.SetInt(AppliedKey, applied + 1);
+                var info = received[applied];
+                Grant(info.ItemName, showPopup: false);
+                ItemApplied?.Invoke(info);
+                if (MonsterSanctuaryAPPlugin.WantsPopup(info.Flags)) _pendingPopups.Enqueue(info.ItemName);
+            }
+            ShowNextPopup();
+        }
 
-            // One item per frame, each with its own popup.
-            ProgressManager.Instance.SetInt(AppliedKey, applied + 1);
-            Grant(received[applied].ItemName, showPopup: true);
-            ItemApplied?.Invoke(received[applied]);
+        private static readonly Queue<string> _pendingPopups = new();
+
+        /// <summary>Gives an item now and shows its popup once it is safe to.</summary>
+        public static void GrantWithPopup(string apItemName)
+        {
+            if (Grant(apItemName, showPopup: false)) _pendingPopups.Enqueue(apItemName);
+        }
+
+        /// <summary>Popups only while exploring and standing on the ground or swimming.</summary>
+        public static bool CanShowPopup()
+        {
+            if (!InGame || GameStateManager.Instance == null || !GameStateManager.Instance.IsExploring()) return false;
+            var popups = UIController.Instance?.PopupController;
+            if (popups == null || popups.IsOpen) return false;
+            var physics = PlayerController.Instance.Physics;
+            return physics != null && (physics.IsSwimming || physics.PhysObject.Collisions.below);
+        }
+
+        private static void ShowNextPopup()
+        {
+            if (_pendingPopups.Count == 0 || !CanShowPopup()) return;
+            ShowItemPopup(_pendingPopups.Dequeue());
+        }
+
+        private static void ShowItemPopup(string apItemName)
+        {
+            var popups = UIController.Instance.PopupController;
+            var gold = GoldPattern.Match(apItemName);
+            if (gold.Success)
+            {
+                popups.ShowMessage(Utils.LOCA("Treasure"),
+                    string.Format(Utils.LOCA("Obtained {0}"), GameDefines.FormatTextAsGold(gold.Groups[1].Value + " G", forceNormalText: false)));
+                return;
+            }
+            BaseItem item = FindItem(apItemName);
+            if (item != null) popups.ShowReceiveItem(item, 1, isChest: false);
         }
 
         /// <summary>True if a chest location is part of this save's seed.</summary>
+        /// <summary>True if this save's seed leaves the area's chests out (Include Underworld / Forgotten World off).</summary>
+        public static bool IsAreaLeftOut(string area)
+        {
+            if (ApState.Authenticated) return ApState.VanillaAreas.Contains(area);
+            return InGame && ProgressManager.Instance.GetBool(VanillaAreaPrefix + area);
+        }
+
         public static bool IsActiveLocation(long locationId, string sceneName)
         {
             if (ApState.Authenticated) return ApState.IsSlotLocation(locationId);

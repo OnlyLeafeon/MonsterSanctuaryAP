@@ -94,12 +94,27 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             // replays them on reconnect), so each shows up once.
             ItemGranter.ItemApplied += OnItemReceived;
             ApState.ItemSent += OnItemSent;
+            ApState.DeathReceived += OnDeathReceived;
+        }
+
+        private void OnDeathReceived(string source, string cause)
+        {
+            string who = string.IsNullOrEmpty(source) ? "Someone" : source;
+            AddLine($"<color=#ff4444ff>DeathLink:</color> {who} {(string.IsNullOrEmpty(cause) ? "died" : cause)}");
+        }
+
+        public void AddLine(string text)
+        {
+            _itemHistory.Insert(0, new ItemHistoryEntry { Text = text });
+            if (_itemHistory.Count > MaxItemHistory)
+                _itemHistory.RemoveRange(MaxItemHistory, _itemHistory.Count - MaxItemHistory);
         }
 
         private void OnDestroy()
         {
             ItemGranter.ItemApplied -= OnItemReceived;
             ApState.ItemSent -= OnItemSent;
+            ApState.DeathReceived -= OnDeathReceived;
         }
 
         private static ItemClassification Classify(ItemFlags flags)
@@ -339,9 +354,43 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             return 40;
         }
 
+        // While the connection prompts are up, the menu (or player) underneath must
+        // not react to input: lock the title screen's menus, or freeze the player.
+        private bool _backgroundLocked;
+        private bool _frozePlayer;
+
+        private void SetBackgroundLocked(bool locked)
+        {
+            if (_backgroundLocked == locked) return;
+            _backgroundLocked = locked;
+            var mainMenu = FindObjectOfType<MainMenu>();
+            if (mainMenu != null && mainMenu.gameObject.activeInHierarchy)
+            {
+                mainMenu.MenuList?.SetLocked(locked);
+                mainMenu.MenuListBottom?.SetLocked(locked);
+            }
+            if (locked && GameStateManager.Instance != null && GameStateManager.Instance.IsExploring())
+            {
+                GameStateManager.Instance.StartCinematic(this);
+                _frozePlayer = true;
+            }
+            else if (!locked && _frozePlayer)
+            {
+                GameStateManager.Instance?.EndCinematic(this);
+                _frozePlayer = false;
+            }
+        }
+
+        private void EndConnectionFlow()
+        {
+            _connecting = false;
+            SetBackgroundLocked(false);
+        }
+
         private void BeginConnectionFlow()
         {
             _connecting = true;
+            SetBackgroundLocked(true);
             // Start from the last connection (or the BepInEx config file, which
             // also allows host names longer than the in-game 20-character box).
             string saved = ApData.CurrentFile.ConnectionInfo.HostName;
@@ -378,7 +427,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                     if (host != null && host.Contains(":")) _connPort = typedPort;
                     this.StartCoroutine(DelayedAction(0.25f, PromptForPort));
                 },
-                () => _connecting = false,
+                EndConnectionFlow,
                 NameMenu.ENameType.MapMarker);
         }
 
@@ -446,14 +495,14 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             {
                 if (ok)
                 {
-                    _connecting = false;
+                    EndConnectionFlow();
                     return;
                 }
                 PopupController.Instance?.ShowMessage(
                     "Connection Failed",
                     "Failed to connect. Check your settings and try again." +
                     (string.IsNullOrEmpty(ApState.LastError) ? "" : "\n" + ApState.LastError),
-                    () => _connecting = false);
+                    EndConnectionFlow);
             });
         }
 

@@ -6,6 +6,7 @@ using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.MessageLog.Messages;
+using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
 using Archipelago.MultiClient.Net.Models;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -51,6 +52,24 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
 
         // Goal from slot data: 0 = Mad Lord, 1 = Mad Lord after N champions
         // (Key of Power given at N), 2 = all champions.
+        public static bool AlwaysDropEgg { get; private set; }
+        public static bool DeathLinkEnabled { get; private set; }
+        private static Archipelago.MultiClient.Net.BounceFeatures.DeathLink.DeathLinkService _deathLink;
+
+        // Raised on the main thread when another player's death arrives (shown in the feed).
+        public static event Action<string, string> DeathReceived;
+
+        public static void SendDeathLink(string cause)
+        {
+            if (!Authenticated || !DeathLinkEnabled || _deathLink == null) return;
+            try
+            {
+                string me = Session.Players.GetPlayerName(Slot) ?? "Monster Sanctuary";
+                _deathLink.SendDeathLink(new Archipelago.MultiClient.Net.BounceFeatures.DeathLink.DeathLink(me, cause));
+            }
+            catch (Exception ex) { Debug.LogError($"[AP] Failed to send DeathLink: {ex.Message}"); }
+        }
+
         public static int Goal { get; private set; }
         public static int ChampionsRequired { get; private set; }
         public static List<string> Champions { get; private set; } = new();
@@ -86,6 +105,8 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                 : new List<string>();
             SkillTreeRando = SlotData.TryGetValue("skillran", out var skill) && Convert.ToInt32(skill) != 0;
             Goal = SlotData.TryGetValue("goal", out var goal) ? Convert.ToInt32(goal) : 0;
+            AlwaysDropEgg = SlotData.TryGetValue("eggdrop", out var egg) && Convert.ToInt32(egg) != 0;
+            DeathLinkEnabled = SlotData.TryGetValue("death_link", out var death) && Convert.ToInt32(death) != 0;
             ChampionsRequired = SlotData.TryGetValue("champreq", out var req) ? Convert.ToInt32(req) : 0;
             Champions = SlotData.TryGetValue("champions", out var champs) && champs != null
                 ? JArray.FromObject(champs).ToObject<List<string>>()
@@ -127,6 +148,13 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                     session.Items.ItemReceived += OnItemReceived;
                     session.MessageLog.OnMessageReceived += OnMessage;
                     ScoutAllLocations();
+                    if (DeathLinkEnabled)
+                    {
+                        _deathLink = session.CreateDeathLinkService();
+                        _deathLink.OnDeathLinkReceived += link =>
+                            MainThread.Post(() => DeathReceived?.Invoke(link.Source, link.Cause));
+                        _deathLink.EnableDeathLink();
+                    }
                     return true;
                 }
 
@@ -255,6 +283,8 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                 Session = null;
             }
             lock (_scouted) _scouted.Clear();
+            try { _deathLink?.DisableDeathLink(); } catch { }
+            _deathLink = null;
             Authenticated = false;
         }
     }
