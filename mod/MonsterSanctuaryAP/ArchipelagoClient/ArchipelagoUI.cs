@@ -309,6 +309,9 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             {
                 string slotName = ApState.Session.Players.GetPlayerName(ApState.Slot) ?? ApData.CurrentFile.ConnectionInfo.SlotName;
                 status = $"Archipelago: {slotName}";
+                // The seed was made with plugins this game does not have (or other versions).
+                if (Plugins.PluginManager.Mismatches.Count > 0)
+                    status += "  -  plugin mismatch: " + string.Join("; ", Plugins.PluginManager.Mismatches.ToArray());
                 boxWidth = Mathf.Max(220, 40 + 9 * status.Length);
             }
             else if (ApState.Authenticated)
@@ -331,7 +334,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             GUI.Box(new Rect(12, 12, boxWidth, 24), "");
             GUI.color = oldColor;
 
-            _style.normal.textColor = Color.white;
+            _style.normal.textColor = ApState.Authenticated && Plugins.PluginManager.Mismatches.Count > 0 ? Color.yellow : Color.white;
             _style.fontSize = 16;
 
             if (GUI.Button(new Rect(16, 16, boxWidth - 8, 20), status, _style) &&

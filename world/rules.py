@@ -476,17 +476,19 @@ check_requirements: dict[str, str] = {
 
 
 def set_rules(world) -> None:
+    from . import plugins
     player = world.player
     multiworld = world.multiworld
+    entry_rules, check_rules = plugins.area_requirements(world, entry_requirements, check_requirements)
 
     for region in multiworld.get_regions(player):
         area = region.name.split("_", 1)[0]
-        if area in entry_requirements:
-            rule = rf.build_rule(entry_requirements[area], player)
+        if entry_rules.get(area):
+            rule = rf.build_rule(entry_rules[area], player)
             for entrance in region.entrances:
                 add_rule(entrance, rule)
-        if area in check_requirements:
-            rule = rf.build_rule(check_requirements[area], player)
+        if check_rules.get(area):
+            rule = rf.build_rule(check_rules[area], player)
             for location in region.locations:
                 if location.address is not None:
                     add_rule(location, rule)

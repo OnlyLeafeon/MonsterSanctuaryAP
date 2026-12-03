@@ -68,8 +68,20 @@ Setup steps are in [world/docs/setup_en.md](world/docs/setup_en.md). In short:
 | `remlore` | Remove Story | Story events count as already seen, so they no longer block paths (default on) |
 | `eggdrop` | Always drops eggs | Every defeated monster adds its egg to the rewards |
 | `death_link` | Death Link | Losing a battle is shared with other DeathLink players |
+| `disabled_plugins` | Disabled Plugins | Installed plugins this player does not use |
 
 `scouhint` (Hints) is accepted but does nothing yet.
+
+## Plugins
+
+Plugins (`.mspl` files) can change logic, locations, regions, items and
+options, and add game code. One file works on both sides. Put it in an
+`msplugins` folder next to `monster_sanctuary.apworld` and in an `msplugins`
+folder next to `MonsterSanctuaryAP.dll`.
+
+To write one, start from the
+[plugin template](https://github.com/MuratDev41/MonsterSanctuaryAP-PluginTemplate). It has an empty plugin to copy and a step-by-step
+tutorial plugin. [docs/plugins.md](docs/plugins.md) is the full reference.
 
 ## Known limitations
 

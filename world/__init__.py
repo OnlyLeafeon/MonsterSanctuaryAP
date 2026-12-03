@@ -1,6 +1,8 @@
+from dataclasses import make_dataclass
 from typing import Any, Dict, List
 
 from BaseClasses import ItemClassification, Tutorial
+from Options import OptionGroup
 from worlds.AutoWorld import World, WebWorld
 
 from .items import MonsterSanctuaryItem, item_table, item_name_to_id, item_name_groups
@@ -9,12 +11,34 @@ from .monster_logic import (area_regions, build_monster_map, monster_item_name, 
                             pick_starters, scene_regions)
 from .gifts import GIFTS
 from .champions import BLOB_MONUMENTS, CHAMPION_EVENT, CHAMPIONS, MONUMENT_EVENT
-from .options import Goal, MonsterSanctuaryOptions, RandomizeMonstersType, option_groups
+from .options import DisabledPlugins, Goal, MonsterSanctuaryOptions, RandomizeMonstersType, option_groups
 from .regions import create_regions as build_regions
-from .rules import set_rules as apply_rules
+from .rules import rf, set_rules as apply_rules
+from . import plugins as msplugins
 
 
 _item_by_name = {item.name: item for item in item_table}
+_location_ids = {location.name: location.id for location in location_table}
+_location_ids.update({gift[1]: gift[0] for gift in GIFTS})
+
+# Plugins (.mspl files in the msplugins folder next to the apworld) are read
+# now, so the items, locations and options they add are part of the world.
+msplugins.load_plugins(dict(item_name_to_id), _location_ids)
+msplugins.register_tokens(rf)
+# Option classes copy valid_keys into _valid_keys when they are created.
+DisabledPlugins.valid_keys = DisabledPlugins._valid_keys = frozenset(p.id for p in msplugins.LOADED)
+
+_plugin_items = {item.name: item for p in msplugins.LOADED for item in p.items}
+_plugin_options = [(name, option) for p in msplugins.LOADED for name, option in p.options.items()]
+_options_class = (make_dataclass("MonsterSanctuaryPluginOptions", _plugin_options, bases=(MonsterSanctuaryOptions,))
+                  if _plugin_options else MonsterSanctuaryOptions)
+_option_groups = list(option_groups) + [OptionGroup("Plugins", [DisabledPlugins])] + [
+    OptionGroup(f"Plugin: {p.name}", list(p.options.values())) for p in msplugins.LOADED if p.options]
+_item_groups = {name: set(items) for name, items in item_name_groups.items()}
+for _plugin in msplugins.LOADED:
+    for _item in _plugin.items:
+        for _group in _item.data.get("groups", []):
+            _item_groups.setdefault(_group, set()).add(_item.name)
 
 
 class MonsterSanctuaryWebWorld(WebWorld):
@@ -40,28 +64,33 @@ class MonsterSanctuaryWorld(World):
 
     game = "Monster Sanctuary"
     web = MonsterSanctuaryWebWorld()
-    options_dataclass = MonsterSanctuaryOptions
+    options_dataclass = _options_class
     options: MonsterSanctuaryOptions
     monster_map: Dict[str, Dict[str, str]]
     location_count: int
     starters: List[str]
-    option_groups = option_groups
+    option_groups = _option_groups
+    active_plugins: List[msplugins.Plugin]
 
-    location_name_to_id = {location.name: location.id for location in location_table}
-    location_name_to_id.update({gift[1]: gift[0] for gift in GIFTS})
-    item_name_to_id = item_name_to_id
-    item_name_groups = item_name_groups
+    location_name_to_id = dict(_location_ids)
+    location_name_to_id.update({loc.name: loc.id for p in msplugins.LOADED for loc in p.locations})
+    item_name_to_id = dict(item_name_to_id)
+    item_name_to_id.update({item.name: item.id for item in _plugin_items.values()})
+    item_name_groups = _item_groups
 
     def generate_early(self) -> None:
+        msplugins.choose_active(self)
+        msplugins.run_hook(self, "before_generate_early")
         # Where every monster appears. Sent to the client in slot data, so the
         # game uses exactly the placement that logic was built on.
         self.monster_map = {}
         if self.options.monrantyp.value != RandomizeMonstersType.option_off:
             self.monster_map = build_monster_map(self.options.monrangrp.value, self.random)
         self.starters = pick_starters(self.random) if self.options.startran.value else []
+        msplugins.run_hook(self, "generate_early")
 
     def create_item(self, name: str) -> MonsterSanctuaryItem:
-        item_def = _item_by_name[name]
+        item_def = _item_by_name.get(name) or _plugin_items[name]
         return MonsterSanctuaryItem(item_def.name, item_def.classification, item_def.id, self.player)
 
     def excluded_areas(self) -> set:
@@ -74,6 +103,7 @@ class MonsterSanctuaryWorld(World):
         return areas
 
     def create_items(self) -> None:
+        msplugins.run_hook(self, "before_create_items")
         # "Mad lord and" champions: the Key of Power is given by the client once
         # enough champions are beaten (an event in logic), not found in a chest.
         skipped = {"Key of Power"} if self.options.goal.value == Goal.option_mad_lord_and else set()
@@ -81,29 +111,48 @@ class MonsterSanctuaryWorld(World):
         for item_def in item_table:
             if item_def.classification == ItemClassification.filler or item_def.name in skipped:
                 continue
-            for _ in range(item_def.count):
+            for _ in range(msplugins.item_count(self, item_def.name, item_def.count)):
                 item_pool.append(self.create_item(item_def.name))
+        for plugin in msplugins.active(self):
+            for item_def in plugin.items:
+                for _ in range(msplugins.item_count(self, item_def.name, item_def.count)):
+                    item_pool.append(self.create_item(item_def.name))
+            for name in plugin.start_items:
+                self.multiworld.push_precollected(self.create_item(name))
 
+        removed = {name for p in msplugins.active(self) for name in p.removed_items}
         filler_names = [
             item_def.name for item_def in item_table
-            if item_def.classification == ItemClassification.filler
+            if item_def.classification == ItemClassification.filler and item_def.name not in removed
         ]
         remaining = self.location_count - len(item_pool)
+        if remaining < 0:
+            raise msplugins.PluginError(
+                f"plugins put {len(item_pool)} items in the pool for {self.location_count} locations")
         for _ in range(remaining):
             item_pool.append(self.create_item(self.random.choice(filler_names)))
 
+        msplugins.run_hook(self, "create_items", item_pool)
         self.multiworld.itempool += item_pool
 
+    def get_filler_item_name(self) -> str:
+        removed = {name for p in msplugins.active(self) for name in p.removed_items}
+        return self.random.choice([i.name for i in item_table
+                                   if i.classification == ItemClassification.filler and i.name not in removed])
+
     def create_regions(self) -> None:
+        msplugins.run_hook(self, "before_create_regions")
         regions = build_regions(self)
         excluded = self.excluded_areas()
+        removed = msplugins.removed_locations(self)
         self.location_count = 0
         for location_def in location_table:
-            if location_def.region.split("_", 1)[0] in excluded:
+            if location_def.region.split("_", 1)[0] in excluded or location_def.name in removed:
                 continue
             region = regions[location_def.region]
             region.add_locations({location_def.name: location_def.id}, MonsterSanctuaryLocation)
             self.location_count += 1
+        msplugins.apply_regions(self, regions)
 
         # One event per monster, collected once any room where it is met (after
         # randomization) is reachable. Exploration obstacles check for these
@@ -126,7 +175,7 @@ class MonsterSanctuaryWorld(World):
 
         # NPC gifts (see gifts.py); left-out areas skip them like their chests.
         for lid, name, region, _room, _action, _item, _qty, _spec in GIFTS:
-            if region.split("_", 1)[0] in excluded:
+            if region.split("_", 1)[0] in excluded or name in removed:
                 continue
             regions[region].add_locations({name: lid}, MonsterSanctuaryLocation)
             self.location_count += 1
@@ -175,20 +224,44 @@ class MonsterSanctuaryWorld(World):
             MonsterSanctuaryItem("Victory", ItemClassification.progression, None, self.player)
         )
         final.locations.append(mad_lord)
+        msplugins.run_hook(self, "create_regions", regions)
 
     def set_rules(self) -> None:
+        msplugins.run_hook(self, "before_set_rules")
         apply_rules(self)
+        msplugins.apply_rules(self)
         if self.options.goal.value == Goal.option_all_champions:
             total = len(CHAMPIONS)
             self.multiworld.completion_condition[self.player] = lambda state: state.has(CHAMPION_EVENT, self.player, total)
         else:
             self.multiworld.completion_condition[self.player] = lambda state: state.has("Victory", self.player)
+        msplugins.run_hook(self, "set_rules")
+
+    def connect_entrances(self) -> None:
+        msplugins.run_hook(self, "before_connect_entrances")
+        msplugins.run_hook(self, "connect_entrances")
+
+    def generate_basic(self) -> None:
+        msplugins.run_hook(self, "before_generate_basic")
+        msplugins.run_hook(self, "generate_basic")
+
+    def pre_fill(self) -> None:
+        msplugins.run_hook(self, "before_pre_fill")
+        msplugins.run_hook(self, "pre_fill")
+
+    def post_fill(self) -> None:
+        msplugins.run_hook(self, "before_post_fill")
+        msplugins.run_hook(self, "post_fill")
+
+    def generate_output(self, output_directory: str) -> None:
+        msplugins.run_hook(self, "before_generate_output", output_directory)
+        msplugins.run_hook(self, "generate_output", output_directory)
 
     def champions_required(self) -> int:
         return min(self.options.champreq.value, len(CHAMPIONS))
 
     def fill_slot_data(self) -> Dict[str, Any]:
-        return {
+        slot_data = {
             "goal": self.options.goal.value,
             "champreq": self.champions_required(),
             # The champion of each counted fight, as the game names it.
@@ -208,3 +281,9 @@ class MonsterSanctuaryWorld(World):
             # Monster names to offer in place of the four spectral familiars.
             "starters": self.starters,
         }
+        msplugins.run_hook(self, "before_fill_slot_data", slot_data)
+        # Which plugins (and versions) this slot uses, their option values and
+        # static data: the game mod checks it has the same plugins.
+        msplugins.slot_data(self, slot_data)
+        msplugins.run_hook(self, "fill_slot_data", slot_data)
+        return slot_data

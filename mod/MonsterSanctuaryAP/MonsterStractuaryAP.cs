@@ -102,6 +102,9 @@ namespace MonsterSanctuaryAP
 
             MonsterSanctuaryAP.Mapping.Locations.Load();
             MonsterSanctuaryAP.Mapping.MapPins.Load();
+            // Plugins (.mspl in the msplugins folder next to this DLL) after the
+            // built-in locations, so they can add to them.
+            Plugins.PluginManager.Load();
             RoomCheckTracker.Load();
 
             CreateUI();
@@ -113,6 +116,7 @@ namespace MonsterSanctuaryAP
             GameplayFixes.EnsureSpectralRewards();
             try { ItemGranter.Tick(); }
             catch (Exception ex) { Log.LogError($"[AP] Item delivery failed: {ex}"); }
+            Plugins.PluginManager.Tick();
         }
 
         private void CreateUI()

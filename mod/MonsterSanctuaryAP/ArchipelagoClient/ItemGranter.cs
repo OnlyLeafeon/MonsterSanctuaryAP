@@ -155,6 +155,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                 var info = received[applied];
                 Grant(info.ItemName, showPopup: false);
                 ItemApplied?.Invoke(info);
+                Plugins.PluginManager.OnItemApplied(info);
                 if (MonsterSanctuaryAPPlugin.WantsPopup(info.Flags)) _pendingPopups.Enqueue(info.ItemName);
             }
             ShowNextPopup();
@@ -194,8 +195,9 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                     string.Format(Utils.LOCA("Obtained {0}"), GameDefines.FormatTextAsGold(gold.Groups[1].Value + " G", forceNormalText: false)));
                 return;
             }
-            BaseItem item = FindItem(apItemName);
+            BaseItem item = Plugins.PluginManager.IsPluginItem(apItemName) ? null : FindItem(apItemName);
             if (item != null) popups.ShowReceiveItem(item, 1, isChest: false);
+            else popups.ShowMessage("Archipelago", "Received " + apItemName);
         }
 
         /// <summary>True if a chest location is part of this save's seed.</summary>
@@ -248,6 +250,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
         public static bool Grant(string apItemName, bool showPopup)
         {
             if (!InGame || string.IsNullOrEmpty(apItemName)) return false;
+            if (Plugins.PluginManager.TryGrant(apItemName, showPopup, out bool pluginGiven)) return pluginGiven;
 
             var gold = GoldPattern.Match(apItemName);
             if (gold.Success)

@@ -1,0 +1,6 @@
+# Build output of plugin C# projects, and packed plugins
+bin/
+obj/
+*.mspl
+!*.mspl/
+example/mod/*.dll

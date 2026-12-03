@@ -24,6 +24,12 @@
 2. Create a player YAML (the Archipelago launcher can generate a template) and
    generate as usual.
 
+**Plugins** (`.mspl`) go in an `msplugins` folder next to the apworld, and the
+same files go in `BepInEx/plugins/msplugins` in the game. Every player needs
+the plugins the seed was made with. Turn one off for your slot with
+`disabled_plugins: [<plugin id>]`. To write your own, see the
+[plugin template](https://github.com/MuratDev41/MonsterSanctuaryAP-PluginTemplate).
+
 Notable options:
 
 - **Include Underworld / Include Forgotten World** (off by default): when off,

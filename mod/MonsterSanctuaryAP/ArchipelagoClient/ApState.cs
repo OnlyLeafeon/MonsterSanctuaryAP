@@ -150,6 +150,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                     session.Items.ItemReceived += OnItemReceived;
                     session.MessageLog.OnMessageReceived += OnMessage;
                     ScoutAllLocations();
+                    MainThread.Post(Plugins.PluginManager.OnConnected);
                     if (DeathLinkEnabled)
                     {
                         _deathLink = session.CreateDeathLinkService();
@@ -261,6 +262,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
 
             long[] toCheck = locationIds.Where(id => !IsLocationChecked(id)).ToArray();
             if (toCheck.Length == 0) return;
+            Plugins.PluginManager.OnLocationsChecked(toCheck);
 
             try
             {

@@ -99,6 +99,16 @@ class AlwaysDropEgg(Toggle):
 #class Openworld(OptionSet):
     "Remove roadblocks from your game"
 
+class DisabledPlugins(OptionSet):
+    """
+    Monster Sanctuary plugins (.mspl files in the msplugins folder next to the
+    apworld) that this player does not use. Every installed plugin is on unless
+    listed here. The game must have the same plugins installed.
+    """
+    display_name = "Disabled Plugins"
+    valid_keys = frozenset()   # filled in with the installed plugins' ids
+
+
 @dataclass
 class MonsterSanctuaryOptions(PerGameCommonOptions):
     goal: Goal
@@ -113,6 +123,7 @@ class MonsterSanctuaryOptions(PerGameCommonOptions):
     skillran: SkillTreeRando
     eggdrop: AlwaysDropEgg
     death_link: DeathLink
+    disabled_plugins: DisabledPlugins
 
 
 option_groups = [

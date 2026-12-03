@@ -34,6 +34,15 @@ namespace MonsterSanctuaryAP.Mapping
             catch (Exception ex) { Debug.LogError($"[AP] Failed to load map pins: {ex}"); }
         }
 
+        /// <summary>Shows a location in a minimap cell (used by plugins).</summary>
+        public static void Add(string scene, int x, int y, long locationId)
+        {
+            if (string.IsNullOrEmpty(scene)) return;
+            if (!_pins.TryGetValue(scene, out var cells)) _pins[scene] = cells = new Dictionary<string, List<long>>();
+            if (!cells.TryGetValue(x + "," + y, out var ids)) cells[x + "," + y] = ids = new List<long>();
+            if (!ids.Contains(locationId)) ids.Add(locationId);
+        }
+
         public static List<long> InCell(string scene, int x, int y)
         {
             if (scene != null && _pins.TryGetValue(scene, out var cells) && cells.TryGetValue(x + "," + y, out var ids)) return ids;

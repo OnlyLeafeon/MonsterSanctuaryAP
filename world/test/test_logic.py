@@ -217,7 +217,10 @@ class TestAreasOn(MonsterSanctuaryTestBase):
         from ..locations import location_table
         from ..gifts import GIFTS
         real = [loc for loc in self.multiworld.get_locations(self.player) if loc.address is not None]
-        self.assertEqual(len(real), len(location_table) + len(GIFTS))
+        # Installed plugins add and remove locations (see test_plugins.py).
+        added = sum(len(p.locations) for p in self.world.active_plugins)
+        removed = len({name for p in self.world.active_plugins for name in p.removed_locations})
+        self.assertEqual(len(real), len(location_table) + len(GIFTS) + added - removed)
         self.assertIn("Underworld", _location_areas(self))
         self.assertIn("ForgottenWorld", _location_areas(self))
         self.assertIn("Underworld Key", [i.name for i in self.multiworld.itempool])

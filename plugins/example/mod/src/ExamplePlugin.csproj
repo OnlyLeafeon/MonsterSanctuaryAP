@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game side of the example plugin. Builds mod/ExamplePlugin.dll, which
+       tools/pack_mspl.py puts in the .mspl. Set Game to your install folder. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ExamplePlugin</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <OutputPath>..\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <Game Condition="'$(Game)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Monster Sanctuary</Game>
+    <Managed>$(Game)\Monster Sanctuary_Data\Managed</Managed>
+    <Plugins>$(Game)\BepInEx\plugins</Plugins>
+    <ModBin Condition="'$(ModBin)' == ''">..\..\..\..\mod\MonsterSanctuaryAP\bin\Debug</ModBin>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp"><HintPath>$(Managed)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(Managed)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Managed)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(Game)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(Game)\BepInEx\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonsterSanctuaryAP"><HintPath>$(ModBin)\MonsterSanctuaryAP.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Archipelago.MultiClient.Net"><HintPath>$(ModBin)\Archipelago.MultiClient.Net.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(ModBin)\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,33 @@
+{
+  "items": [
+    {
+      "id": 7000001,
+      "name": "Example Potion Bundle",
+      "classification": "useful",
+      "count": 1,
+      "groups": ["Example Items"],
+      "grant": {"item": "Small Potion", "quantity": 3}
+    }
+  ],
+  "locations": [
+    {
+      "id": 7000101,
+      "name": "(Example) Mountain Path Welcome",
+      "region": "MountainPath_North2"
+    }
+  ],
+  "tokens": {
+    "items": {"EPB": ["Example Potion Bundle", 1]}
+  },
+  "options": [
+    {"name": "example_welcome_gold", "type": "range", "display_name": "Example Welcome Gold",
+     "description": "Gold the example plugin's game code gives when you reach Mountain Path North 2 (0 = none).",
+     "min": 0, "max": 1000, "default": 100}
+  ],
+  "flags": {
+    "set": ["ExamplePluginFlag"]
+  },
+  "slot_data": {
+    "greeting": "Hello from the example plugin"
+  }
+}

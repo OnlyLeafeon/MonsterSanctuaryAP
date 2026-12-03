@@ -1,0 +1,7 @@
+{
+  "id": "test_everything",
+  "name": "Test Everything",
+  "version": "0.1.0",
+  "description": "Used by the world's tests (world/test/test_plugins.py): touches every part of the plugin API. Not meant for play.",
+  "api_version": 1
+}

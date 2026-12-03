@@ -1,0 +1,25 @@
+{
+  "regions": ["MSPluginTest_Room"],
+  "connections": [
+    {"from": "MountainPath_North1", "to": "MSPluginTest_Room", "logic": "DJ", "two_way": true}
+  ],
+  "items": [
+    {"id": 7100101, "name": "Test Plugin Key", "classification": "progression", "grant": {"gold": 1}}
+  ],
+  "locations": [
+    {"id": 7100001, "name": "(Test) Plugin Room Chest", "region": "MSPluginTest_Room", "logic": "TPK"}
+  ],
+  "tokens": {"items": {"TPK": "Test Plugin Key"}},
+  "area_requirements": {"MSPluginTest": {"entry": "WU"}},
+  "remove_locations": ["(MP) West Corridor"],
+  "location_logic": [
+    {"location": "(MP) Tutorial Chest on Ground", "logic": "TPK", "mode": "replace"}
+  ],
+  "events": [
+    {"name": "Test Plugin Event", "region": "MSPluginTest_Room", "item": "Test Plugin Event Item"}
+  ],
+  "start_items": ["Sanctuary Token"],
+  "options": [
+    {"name": "test_plugin_mode", "type": "choice", "choices": ["off", "on"], "default": "on"}
+  ]
+}

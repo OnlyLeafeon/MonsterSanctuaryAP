@@ -130,6 +130,36 @@ namespace MonsterSanctuaryAP.Mapping
             Debug.Log($"[AP] Loaded {_giftOnlyIds.Count} NPC gift locations.");
         }
 
+        /// <summary>Adds a chest location (used by plugins). area: the room-name prefix the map tracker counts it under.</summary>
+        public static void AddChest(string sceneName, string interactableId, long locationId, string area = null)
+        {
+            if (string.IsNullOrEmpty(sceneName) || string.IsNullOrEmpty(interactableId)) return;
+            if (!_sceneToInteractableId.TryGetValue(sceneName, out var map)) _sceneToInteractableId[sceneName] = map = new Dictionary<string, long>();
+            map[interactableId] = locationId;
+            string name = $"{sceneName}_{interactableId}";
+            NameToId[name] = locationId;
+            IdToName[locationId] = name;
+            AddToArea(area ?? sceneName.Split('_')[0], locationId);
+        }
+
+        /// <summary>Adds an NPC gift location (a GrantItemsAction ID; used by plugins).</summary>
+        public static void AddGift(string sceneName, int actionId, long locationId, string area = null)
+        {
+            if (string.IsNullOrEmpty(sceneName)) return;
+            if (!_gifts.TryGetValue(sceneName, out var map)) _gifts[sceneName] = map = new Dictionary<int, long>();
+            map[actionId] = locationId;
+            if (_allLocationIds.Contains(locationId)) return;
+            _giftOnlyIds.Add(locationId);
+            AddToArea(area ?? sceneName.Split('_')[0], locationId);
+        }
+
+        private static void AddToArea(string area, long locationId)
+        {
+            if (!_allLocationIds.Add(locationId)) return;
+            if (!_regionLocationIds.TryGetValue(area, out var ids)) _regionLocationIds[area] = ids = new List<long>();
+            ids.Add(locationId);
+        }
+
         public static long? GetGiftLocationId(string sceneName, int actionId)
         {
             if (sceneName != null && _gifts.TryGetValue(sceneName, out var map) && map.TryGetValue(actionId, out long id)) return id;
