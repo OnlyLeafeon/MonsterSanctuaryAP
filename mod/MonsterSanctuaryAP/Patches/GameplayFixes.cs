@@ -122,4 +122,24 @@ namespace MonsterSanctuaryAP
                 __instance.gameObject.SetActive(false);
         }
     }
+    // The Abandoned Tower entrance walls only open when "KeyOfPowerGained" is
+    // set. In the base game the Underworld chest holding the Key of Power sets
+    // it; with Archipelago that chest is a check and the key arrives as an
+    // item, so the flag counts as set whenever the key is in the inventory.
+    [HarmonyPatch(typeof(ProgressManager), "GetBool")]
+    public static class KeyOfPowerFlag
+    {
+        public const string Flag = "KeyOfPowerGained";
+
+        [HarmonyPostfix]
+        public static void Postfix(ProgressManager __instance, string name, ref bool __result)
+        {
+            if (__result || name != Flag) return;
+            if (!ApState.Authenticated && !ItemGranter.IsArchipelagoSave) return;
+            var uniques = PlayerController.Instance?.Inventory?.Uniques;
+            if (uniques == null || !uniques.Any(u => u?.Item != null && u.Item.BaseName == "Key of Power")) return;
+            __instance.SetBool(Flag, true, false);
+            __result = true;
+        }
+    }
 }
