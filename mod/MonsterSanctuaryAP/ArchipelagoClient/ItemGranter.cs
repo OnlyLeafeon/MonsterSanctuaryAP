@@ -195,6 +195,11 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
                     string.Format(Utils.LOCA("Obtained {0}"), GameDefines.FormatTextAsGold(gold.Groups[1].Value + " G", forceNormalText: false)));
                 return;
             }
+            if (AbilityLock.IsUnlockItem(apItemName))
+            {
+                popups.ShowMessage("Ability Unlock", AbilityLock.ReceivedText(apItemName));
+                return;
+            }
             BaseItem item = Plugins.PluginManager.IsPluginItem(apItemName) ? null : FindItem(apItemName);
             if (item != null) popups.ShowReceiveItem(item, 1, isChest: false);
             else popups.ShowMessage("Archipelago", "Received " + apItemName);
@@ -251,6 +256,14 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
         {
             if (!InGame || string.IsNullOrEmpty(apItemName)) return false;
             if (Plugins.PluginManager.TryGrant(apItemName, showPopup, out bool pluginGiven)) return pluginGiven;
+
+            // Ability Lock unlock items have no game item: they are counted in the save.
+            if (AbilityLock.IsUnlockItem(apItemName))
+            {
+                AbilityLock.Add(apItemName);
+                if (showPopup) UIController.Instance.PopupController.ShowMessage("Ability Unlock", AbilityLock.ReceivedText(apItemName));
+                return true;
+            }
 
             var gold = GoldPattern.Match(apItemName);
             if (gold.Success)

@@ -99,6 +99,32 @@ class AlwaysDropEgg(Toggle):
 #class Openworld(OptionSet):
     "Remove roadblocks from your game"
 
+class AbilityLock(Choice):
+    """
+    Monsters can't use their explore ability (in the overworld) until an item
+    unlocks it. The items are added to the item pool.
+
+    Off: explore abilities are always available.
+    Type: 16 items, one per monster type (e.g. Spectral Flame unlocks the
+    spectral familiars).
+    Ability: one item per explore ability (e.g. "Ability - Flying" unlocks
+    flying for every monster that has it).
+    Species: one item per species (evolutions that keep the ability share it).
+    Progression: abilities are grouped by what they do and unlocked step by
+    step (e.g. 1 Progressive Mobility = Flying, 3 = Improved Flying).
+    Combo: like Progression with fewer chains; advanced abilities need items
+    from several chains.
+    """
+    display_name = "Ability Lock"
+    option_off = 0
+    option_type = 1
+    option_ability = 2
+    option_species = 3
+    option_progression = 4
+    option_combo = 5
+    default = 0
+
+
 class DisabledPlugins(OptionSet):
     """
     Monster Sanctuary plugins (.mspl files in the msplugins folder next to the
@@ -121,6 +147,7 @@ class MonsterSanctuaryOptions(PerGameCommonOptions):
     remlore: LoreRemoval
     scouhint: ScoutHints
     skillran: SkillTreeRando
+    ability_lock: AbilityLock
     eggdrop: AlwaysDropEgg
     death_link: DeathLink
     disabled_plugins: DisabledPlugins
@@ -136,6 +163,7 @@ option_groups = [
         RandomizeMonstersType,
         RandomizeMonsterGrouping,
         SkillTreeRando,
+        AbilityLock,
     ]),
     OptionGroup("Locations",[
         UnderworldChecks,

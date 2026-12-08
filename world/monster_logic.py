@@ -163,6 +163,19 @@ def monster_rooms(monster_map: Dict[str, Dict[str, str]]) -> Dict[str, List[str]
     return {name: sorted(scenes) for name, scenes in rooms.items()}
 
 
+def monster_locations(monster_map: Dict[str, Dict[str, str]]) -> Dict[str, Dict[str, List[str]]]:
+    """Monster -> {"wild": rooms, "champion": rooms} after randomization, for
+    the game's monster journal."""
+    result: Dict[str, Dict[str, set]] = {}
+    for scene, room in ENCOUNTERS.items():
+        changes = monster_map.get(area_of(scene), {})
+        for name in {changes.get(n, n) for n in room["wild"]} - UNCATCHABLE:
+            result.setdefault(name, {"wild": set(), "champion": set()})["wild"].add(scene)
+        for name in set(room["champion"]) - UNCATCHABLE:
+            result.setdefault(name, {"wild": set(), "champion": set()})["champion"].add(scene)
+    return {name: {kind: sorted(rooms) for kind, rooms in kinds.items()} for name, kinds in sorted(result.items())}
+
+
 def pick_starters(rng: Random) -> List[str]:
     """Four monsters to offer instead of the spectral familiars."""
     return rng.sample(_wild(native_monsters()), 4)
@@ -191,6 +204,22 @@ def area_regions(region_names: Iterable[str]) -> Dict[str, List[str]]:
 
 def monster_item_name(monster: str) -> str:
     return f"{monster} (Monster)"
+
+
+def obstacle_alternatives(obstacle: str, lock_mode: int = 0) -> List[List[tuple]]:
+    """Ways to clear `obstacle`: each is a list of (item, count) that must all be
+    held - a monster event or egg item, plus its Ability Lock unlock items."""
+    from .ability_locks import requirements
+    abilities = set(ability_data.abilities_for_obstacle(obstacle))
+    alternatives = []
+    for name, info in sorted(ability_data.monsterlist.items()):
+        if name in UNCATCHABLE or not abilities & set(info["ability"]):
+            continue
+        unlock = requirements(name, lock_mode)
+        alternatives.append([(monster_item_name(name), 1)] + unlock)
+        if name in EGG_ITEMS:
+            alternatives.append([(EGG_ITEMS[name], 1)] + unlock)
+    return alternatives
 
 
 def monster_items_for_obstacle(obstacle: str) -> List[str]:

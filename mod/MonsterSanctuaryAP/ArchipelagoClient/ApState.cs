@@ -48,6 +48,14 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
         // Monsters offered instead of the spectral familiars (empty: vanilla).
         public static List<string> Starters { get; private set; } = new();
 
+        /// <summary>Ability Lock mode (0 = off) and, per monster, the unlock items (item, count) it needs.</summary>
+        public static int AbilityLockMode { get; private set; }
+        public static Dictionary<string, List<KeyValuePair<string, int>>> AbilityRequirements { get; private set; } = new();
+
+        /// <summary>Monster -> "wild" / "champion" -> rooms (scenes) where it is met; eggs that are AP items.</summary>
+        public static Dictionary<string, Dictionary<string, List<string>>> MonsterLocations { get; private set; } = new();
+        public static Dictionary<string, string> EggItems { get; private set; } = new();
+
         public static bool SkillTreeRando { get; private set; }
 
         // Goal from slot data: 0 = Mad Lord, 1 = Mad Lord after N champions
@@ -116,6 +124,19 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             VanillaAreas = new List<string>();
             if (SlotData.TryGetValue("underche", out var under) && Convert.ToInt32(under) == 0) VanillaAreas.Add("Underworld");
             if (SlotData.TryGetValue("forgeche", out var forgotten) && Convert.ToInt32(forgotten) == 0) VanillaAreas.Add("ForgottenWorld");
+            Mapping.LogicTracker.Load(SlotData.TryGetValue("logic", out var logic) ? logic : null);
+            AbilityLockMode = SlotData.TryGetValue("ability_lock", out var lockMode) && lockMode != null ? Convert.ToInt32(lockMode) : 0;
+            AbilityRequirements = new Dictionary<string, List<KeyValuePair<string, int>>>();
+            if (SlotData.TryGetValue("ability_requirements", out var reqs) && reqs != null)
+                foreach (var monster in JObject.FromObject(reqs))
+                    AbilityRequirements[monster.Key] = monster.Value
+                        .Select(pair => new KeyValuePair<string, int>((string)pair[0], (int)pair[1])).ToList();
+            MonsterLocations = SlotData.TryGetValue("monster_locations", out var locs) && locs != null
+                ? JObject.FromObject(locs).ToObject<Dictionary<string, Dictionary<string, List<string>>>>()
+                : new Dictionary<string, Dictionary<string, List<string>>>();
+            EggItems = SlotData.TryGetValue("egg_items", out var eggs) && eggs != null
+                ? JObject.FromObject(eggs).ToObject<Dictionary<string, string>>()
+                : new Dictionary<string, string>();
             MonsterRandomizer.Reset();
         }
 

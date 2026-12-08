@@ -50,7 +50,9 @@ Setup steps are in [world/docs/setup_en.md](world/docs/setup_en.md). In short:
     feed. Popups wait until you are standing or swimming.
   - Checks made offline are sent when you reconnect. Items are never given twice.
   - The minimap counts checks done and checks left, and the map marks cells
-    that still have checks.
+    that still have checks, NPC gifts included. Markers show how many are in
+    logic with your items ("2 Checks (1 in logic)"); green means something
+    there is in logic.
   - Optional: every monster drops its egg; DeathLink.
 
 ## Options
@@ -63,6 +65,7 @@ Setup steps are in [world/docs/setup_en.md](world/docs/setup_en.md). In short:
 | `monrantyp` | Type of Monster Randomization | `off` or a shuffle chosen by the world |
 | `monrangrp` | Monster Grouping | Which monsters can swap with which |
 | `skillran` | Randomize Skill Trees | Shuffles monster skill trees |
+| `ability_lock` | Ability Lock | Explore abilities need unlock items: `off`, `type`, `ability`, `species`, `progression` or `combo` |
 | `underche` | Include Underworld | Underworld chests are locations (default off) |
 | `forgeche` | Include Forgotten World | Forgotten World chests are locations (default off) |
 | `remlore` | Remove Story | Story events count as already seen, so they no longer block paths (default on) |

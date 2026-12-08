@@ -7,17 +7,21 @@ from worlds.AutoWorld import World, WebWorld
 
 from .items import MonsterSanctuaryItem, item_table, item_name_to_id, item_name_groups
 from .locations import MonsterSanctuaryLocation, location_table
-from .monster_logic import (area_regions, build_monster_map, monster_item_name, monster_rooms,
-                            pick_starters, scene_regions)
+from .monster_logic import (EGG_ITEMS, area_regions, build_monster_map, monster_item_name, monster_locations,
+                            monster_rooms, pick_starters, scene_regions)
 from .gifts import GIFTS
 from .champions import BLOB_MONUMENTS, CHAMPION_EVENT, CHAMPIONS, MONUMENT_EVENT
 from .options import DisabledPlugins, Goal, MonsterSanctuaryOptions, RandomizeMonstersType, option_groups
 from .regions import create_regions as build_regions
 from .rules import rf, set_rules as apply_rules
+from .logic_export import export as export_logic, note_set, note_add
 from . import plugins as msplugins
+from . import ability_locks
 
 
-_item_by_name = {item.name: item for item in item_table}
+_item_by_name = {item.name: item for item in item_table + ability_locks.ITEM_DEFS}
+item_name_to_id = dict(item_name_to_id)
+item_name_to_id.update({item.name: item.id for item in ability_locks.ITEM_DEFS})
 _location_ids = {location.name: location.id for location in location_table}
 _location_ids.update({gift[1]: gift[0] for gift in GIFTS})
 
@@ -35,6 +39,7 @@ _options_class = (make_dataclass("MonsterSanctuaryPluginOptions", _plugin_option
 _option_groups = list(option_groups) + [OptionGroup("Plugins", [DisabledPlugins])] + [
     OptionGroup(f"Plugin: {p.name}", list(p.options.values())) for p in msplugins.LOADED if p.options]
 _item_groups = {name: set(items) for name, items in item_name_groups.items()}
+_item_groups["Ability Unlocks"] = set(ability_locks.ITEM_NAMES)
 for _plugin in msplugins.LOADED:
     for _item in _plugin.items:
         for _group in _item.data.get("groups", []):
@@ -81,6 +86,8 @@ class MonsterSanctuaryWorld(World):
     def generate_early(self) -> None:
         msplugins.choose_active(self)
         msplugins.run_hook(self, "before_generate_early")
+        # Obstacle rules (built while regions are created) depend on this.
+        rf.lock_mode[self.player] = self.options.ability_lock.value
         # Where every monster appears. Sent to the client in slot data, so the
         # game uses exactly the placement that logic was built on.
         self.monster_map = {}
@@ -113,6 +120,10 @@ class MonsterSanctuaryWorld(World):
                 continue
             for _ in range(msplugins.item_count(self, item_def.name, item_def.count)):
                 item_pool.append(self.create_item(item_def.name))
+        # Ability Lock unlock items (none when the option is off).
+        for name, count in ability_locks.pool_items(self.options.ability_lock.value).items():
+            for _ in range(msplugins.item_count(self, name, count)):
+                item_pool.append(self.create_item(name))
         for plugin in msplugins.active(self):
             for item_def in plugin.items:
                 for _ in range(msplugins.item_count(self, item_def.name, item_def.count)):
@@ -166,9 +177,8 @@ class MonsterSanctuaryWorld(World):
             if not targets:
                 continue
             event = MonsterSanctuaryLocation(self.player, f"Meet {monster}", None, anchor)
-            event.access_rule = (
-                lambda state, targets=targets: any(state.can_reach_region(t, self.player) for t in targets)
-            )
+            note_set(event, lambda state, targets=targets: any(state.can_reach_region(t, self.player) for t in targets),
+                     {"reach": sorted(targets)})
             event.place_locked_item(MonsterSanctuaryItem(
                 monster_item_name(monster), ItemClassification.progression, None, self.player))
             anchor.locations.append(event)
@@ -185,9 +195,8 @@ class MonsterSanctuaryWorld(World):
             targets = regions_of_room.get(room, [])
             assert targets, f"no region for champion room {room}"
             event = MonsterSanctuaryLocation(self.player, f"Defeat {champion}", None, anchor)
-            event.access_rule = (
-                lambda state, targets=targets: any(state.can_reach_region(t, self.player) for t in targets)
-            )
+            note_set(event, lambda state, targets=targets: any(state.can_reach_region(t, self.player) for t in targets),
+                     {"reach": sorted(targets)})
             event.place_locked_item(MonsterSanctuaryItem(CHAMPION_EVENT, ItemClassification.progression, None, self.player))
             anchor.locations.append(event)
 
@@ -195,10 +204,9 @@ class MonsterSanctuaryWorld(World):
         for room, colour in BLOB_MONUMENTS:
             targets = regions_of_room[room]
             event = MonsterSanctuaryLocation(self.player, f"Activate {colour} Blob Monument", None, anchor)
-            event.access_rule = (
-                lambda state, targets=targets: state.has("Blob Key", self.player)
-                and any(state.can_reach_region(t, self.player) for t in targets)
-            )
+            note_set(event, lambda state, targets=targets: any(state.can_reach_region(t, self.player) for t in targets),
+                     {"reach": sorted(targets)})
+            note_add(event, lambda state: state.has("Blob Key", self.player), {"has": "Blob Key", "n": 1})
             event.place_locked_item(MonsterSanctuaryItem(MONUMENT_EVENT, ItemClassification.progression, None, self.player))
             anchor.locations.append(event)
 
@@ -212,7 +220,8 @@ class MonsterSanctuaryWorld(World):
             # The client hands over the Key of Power at the champion threshold.
             needed = self.champions_required()
             event = MonsterSanctuaryLocation(self.player, f"Defeat {needed} Champions", None, anchor)
-            event.access_rule = lambda state: state.has(CHAMPION_EVENT, self.player, needed)
+            note_set(event, lambda state: state.has(CHAMPION_EVENT, self.player, needed),
+                     {"has": CHAMPION_EVENT, "n": needed})
             event.place_locked_item(MonsterSanctuaryItem("Key of Power", ItemClassification.progression, None, self.player))
             anchor.locations.append(event)
 
@@ -275,12 +284,25 @@ class MonsterSanctuaryWorld(World):
             "scouhint": self.options.scouhint.value,
             "skillran": self.options.skillran.value,
             "eggdrop": self.options.eggdrop.value,
+            # Ability Lock: mode, and what each monster needs before it can
+            # use its explore ability (only monsters the mode locks).
+            "ability_lock": self.options.ability_lock.value,
+            "ability_requirements": {
+                monster: [[item, n] for item, n in ability_locks.requirements(monster, self.options.ability_lock.value)]
+                for monster in ability_locks.MONSTERS
+            } if self.options.ability_lock.value else {},
             "death_link": self.options.death_link.value,
             # Area key (room-name prefix) -> {vanilla monster name: replacement}.
             "monster_map": self.monster_map,
             # Monster names to offer in place of the four spectral familiars.
             "starters": self.starters,
+            # Where each monster is met (rooms), for the monster journal; and
+            # the eggs that are Archipelago items.
+            "monster_locations": monster_locations(self.monster_map),
+            "egg_items": dict(EGG_ITEMS),
         }
+        # Region graph and rules, for the game's map tracker (see logic_export.py).
+        slot_data["logic"] = export_logic(self)
         msplugins.run_hook(self, "before_fill_slot_data", slot_data)
         # Which plugins (and versions) this slot uses, their option values and
         # static data: the game mod checks it has the same plugins.

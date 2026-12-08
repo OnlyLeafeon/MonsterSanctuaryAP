@@ -709,7 +709,7 @@ def apply_regions(world, regions: dict) -> None:
 
 def apply_rules(world) -> None:
     """Location, event and entrance logic from the world's active plugins."""
-    from worlds.generic.Rules import add_rule, set_rule
+    from .logic_export import note_add, note_set
     from .rules import rf
 
     player = world.player
@@ -721,10 +721,7 @@ def apply_rules(world) -> None:
             return  # e.g. in an area this player left out
         location = multiworld.get_location(name, player)
         rule = rf.build_rule(logic, player)
-        if mode == "replace":
-            set_rule(location, rule)
-        else:
-            add_rule(location, rule)
+        (note_set if mode == "replace" else note_add)(location, rule, logic)
 
     for plugin in active(world):
         for location_def in plugin.locations:
@@ -742,7 +739,7 @@ def apply_rules(world) -> None:
                 raise PluginError(f"plugin {plugin.id}: no connection from {source} to {target}")
             rule = rf.build_rule(logic, player)
             for exit_ in exits:
-                (set_rule if mode == "replace" else add_rule)(exit_, rule)
+                (note_set if mode == "replace" else note_add)(exit_, rule, logic)
 
 
 def area_requirements(world, entry: Dict[str, str], checks: Dict[str, str]) -> Tuple[Dict[str, str], Dict[str, str]]:

@@ -214,6 +214,22 @@ before the world does its part and the plain `<step>` hook runs after:
 | `fill_slot_data` | `slot_data` (dict, edit it in place) |
 | `generate_output` | `output_directory` |
 
+**Rules and the map tracker.** Rules set in `data.json` (and with `api.set_location_logic` /
+`api.set_entrance_logic`) are sent to the game's map tracker automatically.
+A rule your own Python sets with `add_rule`/`set_rule` can't be sent, so the
+tracker shows that location as "maybe". To make it show properly, set it
+through `logic_export` with a description of what it checks:
+
+```python
+from worlds.monster_sanctuary.logic_export import note_add
+
+def set_rules(world):
+    location = world.multiworld.get_location("(MP) Some Chest", world.player)
+    note_add(location, lambda state: state.has("Blob Key", world.player), {"has": "Blob Key", "n": 1})
+    # clauses: "DJ | BW" (logic tokens), {"has": item, "n": count},
+    # {"reach": [regions]} (any), {"reach_all": [regions]}
+```
+
 **Game-side details come from data.json or C# only.** The game mod doesn't
 run Python. An item or location you add from Python still needs its
 game-side details from data.json (`grant`, `chest`, `gift`, `pin`) or from

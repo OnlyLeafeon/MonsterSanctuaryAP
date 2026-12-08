@@ -90,6 +90,7 @@
     <Compile Include="ArchipelagoClient\MainThread.cs" />
     <Compile Include="ArchipelagoClient\RoomCheckTracker.cs" />
     <Compile Include="Mapping\Locations.cs" />
+    <Compile Include="Mapping\LogicTracker.cs" />
     <Compile Include="Mapping\MapPins.cs" />
     <Compile Include="ModMenu\Extensions\NumberExtensions.cs" />
     <Compile Include="ModMenu\ModsMenu.cs" />
@@ -97,8 +98,11 @@
     <Compile Include="ModMenu\OptionMenu\CustomMenuOption.cs" />
     <Compile Include="ModMenu\OptionMenu\OptionsMenuHelper.cs" />
     <Compile Include="MonsterStractuaryAP.cs" />
+    <Compile Include="Patches\AbilityLock.cs" />
     <Compile Include="Patches\ChestPatches.cs" />
+    <Compile Include="Patches\MonsterJournalPatch.cs" />
     <Compile Include="Patches\ExpMultiplierPatch.cs" />
+    <Compile Include="Patches\FamiliarFix.cs" />
     <Compile Include="Patches\GameplayFixes.cs" />
     <Compile Include="Patches\GiftPatches.cs" />
     <Compile Include="Patches\StoryPatches.cs" />

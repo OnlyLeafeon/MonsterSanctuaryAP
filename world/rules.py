@@ -3,9 +3,11 @@ from __future__ import annotations
 import ast
 from typing import Callable, Dict, Tuple
 
-from worlds.generic.Rules import add_rule, set_rule
+from worlds.generic.Rules import add_rule, set_rule  # noqa: F401 (plugins may use them)
 
-from .monster_logic import monster_items_for_obstacle
+from .logic_export import note_add, note_set
+
+from .monster_logic import monster_items_for_obstacle, obstacle_alternatives
 from .sheet_logic import sheet_logic
 
 Rule = Callable[[object], bool]
@@ -62,7 +64,9 @@ class RuleFactory:
         "I": "Intangiblity",
     }
 
-    _cache: Dict[Tuple[str, int], Rule] = {}
+    _cache: Dict[Tuple[str, int, int], Rule] = {}
+    # Player -> Ability Lock mode (options.AbilityLock), set in generate_early.
+    lock_mode: Dict[int, int] = {}
 
     @classmethod
     def _token_rule(cls, token: str, player: int) -> Rule:
@@ -71,8 +75,12 @@ class RuleFactory:
             item_name, count = entry if isinstance(entry, tuple) else (entry, 1)
             return lambda state: state.has(item_name, player, count)
         if token in cls.obstacle_table:
-            monsters = monster_items_for_obstacle(cls.obstacle_table[token])
-            return lambda state: state.has_any(monsters, player)
+            mode = cls.lock_mode.get(player, 0)
+            if not mode:
+                monsters = monster_items_for_obstacle(cls.obstacle_table[token])
+                return lambda state: state.has_any(monsters, player)
+            ways = obstacle_alternatives(cls.obstacle_table[token], mode)
+            return lambda state: any(all(state.has(item, player, n) for item, n in way) for way in ways)
         raise KeyError(f"Unknown logic token: {token}")
 
     @classmethod
@@ -93,7 +101,7 @@ class RuleFactory:
     def build_rule(cls, logic: "str | None", player: int) -> Rule:
         if not logic:
             return lambda state: True
-        key = (logic, player)
+        key = (logic, player, cls.lock_mode.get(player, 0))
         rule = cls._cache.get(key)
         if rule is None:
             expr = logic.replace("&", " and ").replace("|", " or ").replace("!", " not ")
@@ -105,7 +113,7 @@ class RuleFactory:
     def connect(cls, regions: dict, a: str, b: str, player: int, logic: "str | None" = None):
         entrance = regions[a].connect(regions[b])
         if logic:
-            set_rule(entrance, cls.build_rule(logic, player))
+            note_set(entrance, cls.build_rule(logic, player), logic)
         return entrance
 
     @classmethod
@@ -123,7 +131,7 @@ class RuleFactory:
 
     @classmethod
     def set_location_rule(cls, location, player: int, logic: str):
-        set_rule(location, cls.build_rule(logic, player))
+        note_set(location, cls.build_rule(logic, player), logic)
 
 
 rf = RuleFactory
@@ -486,12 +494,12 @@ def set_rules(world) -> None:
         if entry_rules.get(area):
             rule = rf.build_rule(entry_rules[area], player)
             for entrance in region.entrances:
-                add_rule(entrance, rule)
+                note_add(entrance, rule, entry_rules[area])
         if check_rules.get(area):
             rule = rf.build_rule(check_rules[area], player)
             for location in region.locations:
                 if location.address is not None:
-                    add_rule(location, rule)
+                    note_add(location, rule, check_rules[area])
 
     existing = {location.name for location in multiworld.get_locations(player)}
     for location_name, logic in location_logic.items():
@@ -509,20 +517,24 @@ def set_rules(world) -> None:
             continue
         location = multiworld.get_location(name, player)
         if spec.get("logic"):
-            add_rule(location, rf.build_rule(spec["logic"], player))
+            note_add(location, rf.build_rule(spec["logic"], player), spec["logic"])
         for item, count in spec.get("items", []):
-            add_rule(location, lambda state, item=item, count=count: state.has(item, player, count))
+            note_add(location, lambda state, item=item, count=count: state.has(item, player, count),
+                     {"has": item, "n": count})
         if spec.get("champions"):
-            add_rule(location, lambda state, n=spec["champions"]: state.has(CHAMPION_EVENT, player, n))
+            note_add(location, lambda state, n=spec["champions"]: state.has(CHAMPION_EVENT, player, n),
+                     {"has": CHAMPION_EVENT, "n": spec["champions"]})
         rooms = list(spec.get("reach", []))
         if spec.get("champion"):
             rooms.append(champion_room[spec["champion"]])
         for room in rooms:
             targets = [r for r in region_names if r == room or r.startswith(room + "_")]
             assert targets, f"gift {name}: no region for {room}"
-            add_rule(location, lambda state, targets=targets: any(state.can_reach_region(t, player) for t in targets))
+            note_add(location, lambda state, targets=targets: any(state.can_reach_region(t, player) for t in targets),
+                     {"reach": sorted(targets)})
         for monster in spec.get("monsters", []):
-            add_rule(location, lambda state, m=monster_item_name(monster): state.has(m, player))
+            note_add(location, lambda state, m=monster_item_name(monster): state.has(m, player),
+                     {"has": monster_item_name(monster), "n": 1})
         if spec.get("excluded"):
             from BaseClasses import LocationProgressType
             location.progress_type = LocationProgressType.EXCLUDED
@@ -530,16 +542,17 @@ def set_rules(world) -> None:
     # Community sheet requirements on top (stricter only).
     for location_name, logic in sheet_logic.items():
         if location_name in existing:
-            add_rule(multiworld.get_location(location_name, player), rf.build_rule(logic, player))
+            note_add(multiworld.get_location(location_name, player), rf.build_rule(logic, player), logic)
 
     for location_name, parts in room_wide_locations.items():
         if location_name in existing:
-            add_rule(multiworld.get_location(location_name, player),
-                     lambda state, parts=parts: all(state.can_reach_region(p, player) for p in parts))
+            note_add(multiworld.get_location(location_name, player),
+                     lambda state, parts=parts: all(state.can_reach_region(p, player) for p in parts),
+                     {"reach_all": list(parts)})
 
     from BaseClasses import LocationProgressType
     for location_name in after_goal_locations:
         if location_name in existing:
             location = multiworld.get_location(location_name, player)
-            add_rule(location, lambda state: state.has("Victory", player))
+            note_add(location, lambda state: state.has("Victory", player), {"has": "Victory", "n": 1})
             location.progress_type = LocationProgressType.EXCLUDED

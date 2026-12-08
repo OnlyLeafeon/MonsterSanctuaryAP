@@ -77,8 +77,21 @@ Notable options:
   reconnecting never gives them twice.
 - Chests opened while disconnected are sent the next time you connect.
 - Map tracker: the minimap shows checks done / total for the current area, map
-  cells with unchecked locations get a marker ("2 Checks"), and the map screen
-  shows the area's checks and your goal.
+  cells with unchecked locations (chests and NPC gifts) get a marker, and the
+  map screen shows the area's checks and your goal. Markers say how many of
+  their checks are in logic with the items you have ("2 Checks (1 in logic)")
+  and are tinted green when something is in logic, dim red when nothing is,
+  and yellow for "maybe" (a rule the game can't read, e.g. from a plugin's
+  own code). Needs a seed generated with apworld 0.3.1 or newer.
+- Ability Lock (`ability_lock`): a monster can't use its explore ability until
+  you receive its unlock item(s). Locked monsters are greyed out when you pick
+  a follower, their tooltip says what they need ("0/1 Progressive Mobility"),
+  and receiving an unlock item tells you which monsters it unlocked.
+- Monster journal: every monster's page starts with "Where to find": the areas
+  where it is met in your seed (with how many rooms, green when one is in
+  logic), champion fights, starter choices and egg items, plus what it needs
+  under Ability Lock. Monsters you haven't seen show their name and this
+  section; their stats stay hidden.
 - Beating the Mad Lord (or, for *all champions*, the last champion) completes
   your goal. Champion progress is read from your save, so it also counts offline.
 - The EXP multiplier (Options, Mods) defaults to 1x and is saved in the config.

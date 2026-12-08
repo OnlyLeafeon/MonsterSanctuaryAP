@@ -41,6 +41,11 @@
    4680013
   ]
  },
+ "AbandonedTower_Center8": {
+  "1,0": [
+   4700053
+  ]
+ },
  "AbandonedTower_Center9": {
   "0,0": [
    4680014
@@ -49,6 +54,11 @@
  "AbandonedTower_Final": {
   "1,0": [
    4680029
+  ]
+ },
+ "AbandonedTower_North1": {
+  "1,0": [
+   4700054
   ]
  },
  "AbandonedTower_North3": {
@@ -69,6 +79,11 @@
  "AbandonedTower_North7": {
   "0,1": [
    4680022
+  ]
+ },
+ "AbandonedTower_North9": {
+  "1,1": [
+   4700055
   ]
  },
  "AbandonedTower_NorthHidden": {
@@ -136,6 +151,9 @@
   ]
  },
  "AncientWoods_Center6": {
+  "0,0": [
+   4700035
+  ],
   "1,0": [
    4600018
   ]
@@ -227,6 +245,9 @@
  "AncientWoods_TreeOfEvolution": {
   "0,0": [
    4600010
+  ],
+  "1,0": [
+   4700034
   ]
  },
  "AncientWoods_West1": {
@@ -463,6 +484,12 @@
    4580015
   ]
  },
+ "BlueCave_South5": {
+  "1,0": [
+   4700020,
+   4700021
+  ]
+ },
  "BlueCave_South6": {
   "0,0": [
    4580014
@@ -508,6 +535,9 @@
   "0,0": [
    4580035,
    4580036
+  ],
+  "1,0": [
+   4700022
   ]
  },
  "BlueCave_WestWatersHidden": {
@@ -742,6 +772,11 @@
    4640033
   ]
  },
+ "ForgottenWorld_WandererRoom": {
+  "0,1": [
+   4700051
+  ]
+ },
  "ForgottenWorld_Waters1": {
   "0,1": [
    4640062
@@ -773,12 +808,16 @@
  },
  "ForgottenWorld_WorldTree": {
   "0,1": [
-   4640017
+   4640017,
+   4700052
   ]
  },
  "HorizonBeach_Center1": {
   "0,0": [
    4650005
+  ],
+  "0,1": [
+   4700036
   ]
  },
  "HorizonBeach_Center2": {
@@ -822,6 +861,9 @@
   "0,0": [
    4650010,
    4650011
+  ],
+  "1,0": [
+   4700039
   ]
  },
  "HorizonBeach_East1": {
@@ -850,6 +892,9 @@
   ]
  },
  "HorizonBeach_East5": {
+  "0,0": [
+   4700037
+  ],
   "1,0": [
    4650025
   ],
@@ -884,6 +929,9 @@
   ]
  },
  "HorizonBeach_Fisher": {
+  "2,0": [
+   4700038
+  ],
   "3,0": [
    4650031
   ]
@@ -947,10 +995,45 @@
    4650004
   ]
  },
+ "KeeperStronghold_DuelCircle": {
+  "0,0": [
+   4700015
+  ]
+ },
  "KeeperStronghold_EndOfTime": {
+  "1,0": [
+   4700018
+  ],
+  "1,2": [
+   4700016
+  ],
   "4,2": [
    4570005,
    4570006
+  ],
+  "7,0": [
+   4700019
+  ],
+  "7,2": [
+   4700017
+  ]
+ },
+ "KeeperStronghold_ParentsRoom": {
+  "0,0": [
+   4700012,
+   4700013,
+   4700014,
+   4700010,
+   4700011
+  ]
+ },
+ "KeeperStronghold_Smith": {
+  "0,0": [
+   4700005,
+   4700006,
+   4700007,
+   4700008,
+   4700009
   ]
  },
  "KeeperStronghold_Storage": {
@@ -967,6 +1050,11 @@
  "KeeperStronghold_WestTowers": {
   "0,0": [
    4570001
+  ]
+ },
+ "MagmaChamber_AlchemistLab": {
+  "0,0": [
+   4700041
   ]
  },
  "MagmaChamber_Center10": {
@@ -1050,6 +1138,16 @@
    4630013
   ]
  },
+ "MagmaChamber_LegendaryKeeperRoom": {
+  "0,1": [
+   4700043,
+   4700044,
+   4700045,
+   4700046,
+   4700047,
+   4700048
+  ]
+ },
  "MagmaChamber_North1": {
   "1,0": [
    4630009
@@ -1068,6 +1166,16 @@
  "MagmaChamber_North7": {
   "1,1": [
    4630012
+  ]
+ },
+ "MagmaChamber_North8": {
+  "1,0": [
+   4700040
+  ]
+ },
+ "MagmaChamber_PuppyRoom": {
+  "0,0": [
+   4700042
   ]
  },
  "MagmaChamber_South2": {
@@ -1262,6 +1370,14 @@
    4560024
   ]
  },
+ "MountainPath_West6": {
+  "0,0": [
+   4700001,
+   4700002,
+   4700003,
+   4700004
+  ]
+ },
  "MountainPath_WestHidden": {
   "0,0": [
    4560031
@@ -1270,6 +1386,11 @@
  "MountainPath_WestHidden2": {
   "0,0": [
    4560036
+  ]
+ },
+ "MysticalWorkshop_Center1": {
+  "1,1": [
+   4700050
   ]
  },
  "MysticalWorkshop_Center3": {
@@ -1402,7 +1523,21 @@
  },
  "SnowyPeaks_ChampionRoom": {
   "1,0": [
-   4610038
+   4610038,
+   4700024
+  ]
+ },
+ "SnowyPeaks_ClothesmakerHouse": {
+  "0,0": [
+   4700029
+  ]
+ },
+ "SnowyPeaks_Cryomancer": {
+  "0,0": [
+   4700025,
+   4700026,
+   4700027,
+   4700028
   ]
  },
  "SnowyPeaks_East2": {
@@ -1660,6 +1795,11 @@
    4590003
   ]
  },
+ "StrongholdDungeon_Library": {
+  "1,0": [
+   4700023
+  ]
+ },
  "StrongholdDungeon_Library2": {
   "0,0": [
    4590032,
@@ -1770,6 +1910,13 @@
    4620030
   ]
  },
+ "SunPalace_North2": {
+  "0,0": [
+   4700031,
+   4700032,
+   4700033
+  ]
+ },
  "SunPalace_South1": {
   "0,1": [
    4620009
@@ -1805,6 +1952,9 @@
  "SunPalace_West3": {
   "0,0": [
    4620004
+  ],
+  "1,1": [
+   4700030
   ]
  },
  "SunPalace_West4": {
@@ -1838,6 +1988,11 @@
  "SunPalace_WestSewersSecret2": {
   "0,0": [
    4620031
+  ]
+ },
+ "Underworld_Center1": {
+  "1,0": [
+   4700049
   ]
  },
  "Underworld_Center2": {

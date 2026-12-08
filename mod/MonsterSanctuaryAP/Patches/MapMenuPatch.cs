@@ -18,8 +18,33 @@ namespace MonsterSanctuaryAP
 
         private static bool Active => ApState.Authenticated && ItemGranter.InGame;
 
-        private static int UncheckedIn(string scene, int x, int y) =>
-            MapPins.InCell(scene, x, y).Count(id => ApState.IsSlotLocation(id) && !ApState.IsLocationChecked(id));
+        private static List<long> UncheckedIn(string scene, int x, int y) =>
+            MapPins.InCell(scene, x, y).Where(id => ApState.IsSlotLocation(id) && !ApState.IsLocationChecked(id)).ToList();
+
+        // Marker colours: something in logic / only "maybe" (rules the game can't
+        // read, e.g. from a plugin's code) / nothing in logic yet.
+        private static readonly Color InLogicColor = new Color(0.35f, 1f, 0.35f);
+        private static readonly Color MaybeColor = new Color(1f, 0.85f, 0.3f);
+        private static readonly Color OutOfLogicColor = new Color(0.55f, 0.35f, 0.35f);
+
+        private static void CountLogic(List<long> ids, out int inLogic, out int maybe)
+        {
+            inLogic = maybe = 0;
+            foreach (long id in ids)
+            {
+                var status = LogicTracker.Get(id);
+                if (status == LogicTracker.Status.InLogic) inLogic++;
+                else if (status == LogicTracker.Status.Maybe) maybe++;
+            }
+        }
+
+        public static string Label(List<long> ids)
+        {
+            string label = ids.Count == 1 ? "1 Check" : $"{ids.Count} Checks";
+            if (!LogicTracker.HasData) return label;
+            CountLogic(ids, out int inLogic, out int maybe);
+            return label + (maybe > 0 ? $" ({inLogic} in logic, {maybe} maybe)" : $" ({inLogic} in logic)");
+        }
 
         private static bool HasPins(string scene, int x, int y) =>
             MapPins.InCell(scene, x, y).Any(ApState.IsSlotLocation);
@@ -27,15 +52,15 @@ namespace MonsterSanctuaryAP
         private static void UpdateMarker(MinimapEntry entry, MinimapTileView tile, int index, int x, int y)
         {
             if (entry?.MapData == null || index < 0 || !HasPins(entry.MapData.SceneName, x, y)) return;
-            int left = UncheckedIn(entry.MapData.SceneName, x, y);
-            if (left == 0)
+            var open = UncheckedIn(entry.MapData.SceneName, x, y);
+            if (open.Count == 0)
             {
                 if (entry.GetMinimapMarker(index) == CheckMarkerIcon) entry.DeleteMinimapMarker(index);
                 if (tile != null && entry.GetMinimapMarker(index) == 0) tile.SetMarker(0);
             }
             else
             {
-                entry.SetMinimapMarker(index, CheckMarkerIcon, left == 1 ? "1 Check" : $"{left} Checks");
+                entry.SetMinimapMarker(index, CheckMarkerIcon, Label(open));
                 tile?.SetMarker(CheckMarkerIcon);
             }
         }
@@ -45,6 +70,35 @@ namespace MonsterSanctuaryAP
             int total = RoomCheckTracker.GetTotalChecks(area);
             if (total <= 0) return "";
             return $"{RoomCheckTracker.GetCompletedChecks(area),2} / {total,-2}";
+        }
+
+        // Unchecked locations of an area that are in logic, for the map screen.
+        public static string AreaInLogic(string area)
+        {
+            if (!LogicTracker.HasData) return "";
+            var open = Locations.GetRegionLocationIds(area).Where(id => ApState.IsSlotLocation(id) && !ApState.IsLocationChecked(id)).ToList();
+            CountLogic(open, out int inLogic, out int maybe);
+            return maybe > 0 ? $"{inLogic} in logic, {maybe} maybe" : $"{inLogic} in logic";
+        }
+
+        private static readonly AccessTools.FieldRef<MinimapTileView, int> TileX = AccessTools.FieldRefAccess<MinimapTileView, int>("posX");
+        private static readonly AccessTools.FieldRef<MinimapTileView, int> TileY = AccessTools.FieldRefAccess<MinimapTileView, int>("posY");
+
+        // Tints the check marker by logic state (runs after the game colours it).
+        [HarmonyPatch(typeof(MinimapTileView), "SetMarker")]
+        public static class MinimapTileView_SetMarker
+        {
+            [HarmonyPostfix]
+            public static void Postfix(MinimapTileView __instance, int index)
+            {
+                if (index != CheckMarkerIcon || !Active || !LogicTracker.HasData || __instance.Icon == null) return;
+                var entry = __instance.MinimapEntry;
+                if (entry?.MapData == null) return;
+                var ids = UncheckedIn(entry.MapData.SceneName, TileX(__instance), TileY(__instance));
+                if (ids.Count == 0) return;
+                CountLogic(ids, out int inLogic, out int maybe);
+                __instance.Icon.color = inLogic > 0 ? InLogicColor : maybe > 0 ? MaybeColor : OutOfLogicColor;
+            }
         }
 
         [HarmonyPatch(typeof(MinimapView), "Start")]
@@ -119,7 +173,9 @@ namespace MonsterSanctuaryAP
                 default: goal = "Defeat the Mad Lord"; break;
             }
             string checks = AreaCounter(area).Trim();
-            menu.AreaPercentText.maxChars = 150;
+            string inLogic = AreaInLogic(area);
+            if (checks.Length > 0 && inLogic.Length > 0) checks += $" ({inLogic})";
+            menu.AreaPercentText.maxChars = 200;
             menu.AreaPercentText.text += (checks.Length > 0 ? $"\nChecks: {checks}" : "") + $"\nGoal: {goal}";
         }
 

@@ -28,6 +28,7 @@ namespace MonsterSanctuaryAP
                 GameObject randomPrefab = MonsterRandomizer.FindPrefab(ApState.Starters[i]);
                 if (randomPrefab == null) continue;
 
+                EFamiliar? vanillaType = button.FamiliarPrefab?.GetComponent<MonsterFamiliar>()?.FamiliarType;
                 button.FamiliarPrefab = randomPrefab;
 
                 Monster monsterComponent = randomPrefab.GetComponent<Monster>();
@@ -45,12 +46,12 @@ namespace MonsterSanctuaryAP
                         Debug.LogWarning($"[Randomizer] Added missing SkillManager to {randomPrefab.name}");
                     }
 
-                    var familiarComp = randomPrefab.GetComponent<MonsterFamiliar>();
-                    if (familiarComp == null)
-                    {
-                        familiarComp = randomPrefab.AddComponent<MonsterFamiliar>();
-                        familiarComp.FamiliarType = (EFamiliar)rng.Next(0, 4);
-                    }
+                    // Don't add MonsterFamiliar to the shared prefab: keeper teams that
+                    // use the same species (e.g. the Mad Lord's Dracogran) would then drop
+                    // it as a "familiar" and the fight crashes. FamiliarFix gives the
+                    // marker to the player's familiar only, with this slot's vanilla type.
+                    if (randomPrefab.GetComponent<MonsterFamiliar>() == null)
+                        FamiliarFix.SlotTypes[randomPrefab] = vanillaType ?? (EFamiliar)rng.Next(0, 4);
 
                     if (button.FamiliarSprite != null && monsterComponent.Sprite != null)
                     {
