@@ -83,6 +83,12 @@ Notable options:
   and are tinted green when something is in logic, dim red when nothing is,
   and yellow for "maybe" (a rule the game can't read, e.g. from a plugin's
   own code). Needs a seed generated with apworld 0.3.1 or newer.
+- Randomize Champions (`champran`): each champion fight can use a different
+  monster: `shuffle` swaps the champions between rooms, `any` picks from every
+  monster (none twice). The fight keeps its room, level, minions and champion
+  passive. Beating it counts for that room: Keeper rank, champion goals and
+  story events that wait for "the champion of this room". The spoiler log and
+  the monster journal show where each champion is.
 - Ability Lock (`ability_lock`): a monster can't use its explore ability until
   you receive its unlock item(s). Locked monsters are greyed out when you pick
   a follower, their tooltip says what they need ("0/1 Progressive Mobility"),

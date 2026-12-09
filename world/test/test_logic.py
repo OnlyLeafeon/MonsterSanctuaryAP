@@ -3,7 +3,7 @@ import json
 from . import MonsterSanctuaryTestBase
 from .. import ability_data
 from ..monster_logic import (ENCOUNTERS, covers_every_obstacle, monster_item_name,
-                             native_monsters)
+                             monster_rooms, native_monsters)
 from ..rules import RuleFactory
 
 
@@ -50,6 +50,14 @@ class TestData(MonsterSanctuaryTestBase):
 
     def test_vanilla_placement_covers_every_obstacle(self) -> None:
         self.assertTrue(covers_every_obstacle({}))
+
+    def test_monster_events_in_a_fixed_order(self) -> None:
+        # Events are created in monster_rooms order; set order changes between
+        # runs (string hashing), which made generation non-deterministic.
+        menu = [loc.name for loc in self.multiworld.get_region("Menu", self.player).locations
+                if loc.name.startswith("Meet ")]
+        self.assertEqual(sorted(menu), menu)
+        self.assertEqual(sorted(monster_rooms({})), list(monster_rooms({})))
 
 
 class _Randomized(MonsterSanctuaryTestBase):

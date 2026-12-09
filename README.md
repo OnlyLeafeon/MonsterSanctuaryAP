@@ -66,6 +66,7 @@ Setup steps are in [world/docs/setup_en.md](world/docs/setup_en.md). In short:
 | `monrangrp` | Monster Grouping | Which monsters can swap with which |
 | `skillran` | Randomize Skill Trees | Shuffles monster skill trees |
 | `ability_lock` | Ability Lock | Explore abilities need unlock items: `off`, `type`, `ability`, `species`, `progression` or `combo` |
+| `champran` | Randomize Champions | `off`, `shuffle` (champions swap rooms) or `any` (any monster can be a champion) |
 | `underche` | Include Underworld | Underworld chests are locations (default off) |
 | `forgeche` | Include Forgotten World | Forgotten World chests are locations (default off) |
 | `remlore` | Remove Story | Story events count as already seen, so they no longer block paths (default on) |

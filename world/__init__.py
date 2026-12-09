@@ -7,12 +7,13 @@ from worlds.AutoWorld import World, WebWorld
 
 from .items import MonsterSanctuaryItem, item_table, item_name_to_id, item_name_groups
 from .locations import MonsterSanctuaryLocation, location_table
-from .monster_logic import (EGG_ITEMS, area_regions, build_monster_map, monster_item_name, monster_locations,
+from .monster_logic import (EGG_ITEMS, area_regions, build_champion_map, build_monster_map, monster_item_name, monster_locations,
                             monster_rooms, pick_starters, scene_regions)
 from .gifts import GIFTS
 from .champions import BLOB_MONUMENTS, CHAMPION_EVENT, CHAMPIONS, MONUMENT_EVENT
 from .options import DisabledPlugins, Goal, MonsterSanctuaryOptions, RandomizeMonstersType, option_groups
 from .regions import create_regions as build_regions
+from .shortcuts import SHORTCUT_EVENTS
 from .rules import rf, set_rules as apply_rules
 from .logic_export import export as export_logic, note_set, note_add
 from . import plugins as msplugins
@@ -72,6 +73,7 @@ class MonsterSanctuaryWorld(World):
     options_dataclass = _options_class
     options: MonsterSanctuaryOptions
     monster_map: Dict[str, Dict[str, str]]
+    champion_map: Dict[str, str]
     location_count: int
     starters: List[str]
     option_groups = _option_groups
@@ -93,6 +95,8 @@ class MonsterSanctuaryWorld(World):
         self.monster_map = {}
         if self.options.monrantyp.value != RandomizeMonstersType.option_off:
             self.monster_map = build_monster_map(self.options.monrangrp.value, self.random)
+        # Which monster each champion fight uses instead (Randomize Champions).
+        self.champion_map = build_champion_map(self.options.champran.value, self.random, self.monster_map)
         self.starters = pick_starters(self.random) if self.options.startran.value else []
         msplugins.run_hook(self, "generate_early")
 
@@ -172,7 +176,7 @@ class MonsterSanctuaryWorld(World):
         # so that reaching *any* of those rooms counts.
         anchor = regions["Menu"]
         regions_of_room = scene_regions(name for name in regions if name != "Menu")
-        for monster, rooms in monster_rooms(self.monster_map).items():
+        for monster, rooms in monster_rooms(self.monster_map, self.champion_map).items():
             targets = [region for room in rooms for region in regions_of_room.get(room, [])]
             if not targets:
                 continue
@@ -215,6 +219,20 @@ class MonsterSanctuaryWorld(World):
         event = MonsterSanctuaryLocation(self.player, "Blue Caves Switches", None, regions["BlueCave_Switches"])
         event.place_locked_item(MonsterSanctuaryItem("Blue Caves Switches Access", ItemClassification.progression, None, self.player))
         regions["BlueCave_Switches"].locations.append(event)
+
+        # Shortcuts opened from one side, lowered lava (see shortcuts.py).
+        placed = set()
+        for token, (item, _count, where) in SHORTCUT_EVENTS.items():
+            for region_name, logic in where:
+                if (item, region_name) in placed:
+                    continue  # one door can count for several tokens (Blob Burg)
+                placed.add((item, region_name))
+                region = regions[region_name]
+                event = MonsterSanctuaryLocation(self.player, f"{item} ({region_name})", None, region)
+                if logic:
+                    rf.set_location_rule(event, self.player, logic)
+                event.place_locked_item(MonsterSanctuaryItem(item, ItemClassification.progression, None, self.player))
+                region.locations.append(event)
 
         if self.options.goal.value == Goal.option_mad_lord_and:
             # The client hands over the Key of Power at the champion threshold.
@@ -266,6 +284,14 @@ class MonsterSanctuaryWorld(World):
         msplugins.run_hook(self, "before_generate_output", output_directory)
         msplugins.run_hook(self, "generate_output", output_directory)
 
+    def write_spoiler(self, spoiler_handle) -> None:
+        if not self.champion_map:
+            return
+        spoiler_handle.write(f"\n\nChampions ({self.multiworld.get_player_name(self.player)}):\n")
+        vanilla = dict(CHAMPIONS)
+        for room, new in sorted(self.champion_map.items()):
+            spoiler_handle.write(f"  {room}: {new} (instead of {vanilla[room]})\n")
+
     def champions_required(self) -> int:
         return min(self.options.champreq.value, len(CHAMPIONS))
 
@@ -298,7 +324,10 @@ class MonsterSanctuaryWorld(World):
             "starters": self.starters,
             # Where each monster is met (rooms), for the monster journal; and
             # the eggs that are Archipelago items.
-            "monster_locations": monster_locations(self.monster_map),
+            "monster_locations": monster_locations(self.monster_map, self.champion_map),
+            # Champion room -> {"from": vanilla champion, "to": champion fought there}.
+            "champion_map": {room: {"from": dict(CHAMPIONS)[room], "to": new}
+                             for room, new in sorted(self.champion_map.items())},
             "egg_items": dict(EGG_ITEMS),
         }
         # Region graph and rules, for the game's map tracker (see logic_export.py).

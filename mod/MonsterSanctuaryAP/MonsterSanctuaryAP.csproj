@@ -113,6 +113,7 @@
     <Compile Include="Patches\MapMenuPatch.cs" />
     <Compile Include="Patches\MonsterRandomizer.cs" />
     <Compile Include="Patches\MonsterRandomizerPatch.cs" />
+    <Compile Include="Patches\ChampionRandomizer.cs" />
     <Compile Include="Patches\RandomizerLoadPatch.cs" />
     <Compile Include="Patches\SkillRandomizer.cs" />
     <Compile Include="Patches\StarterRandomizerPatch.cs" />

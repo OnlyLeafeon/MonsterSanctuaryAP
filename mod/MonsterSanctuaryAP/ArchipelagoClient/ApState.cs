@@ -54,6 +54,8 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
 
         /// <summary>Monster -> "wild" / "champion" -> rooms (scenes) where it is met; eggs that are AP items.</summary>
         public static Dictionary<string, Dictionary<string, List<string>>> MonsterLocations { get; private set; } = new();
+        /// <summary>Randomize Champions: champion room -> (vanilla champion, champion fought there).</summary>
+        public static Dictionary<string, KeyValuePair<string, string>> ChampionMap { get; private set; } = new();
         public static Dictionary<string, string> EggItems { get; private set; } = new();
 
         public static bool SkillTreeRando { get; private set; }
@@ -137,6 +139,10 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             EggItems = SlotData.TryGetValue("egg_items", out var eggs) && eggs != null
                 ? JObject.FromObject(eggs).ToObject<Dictionary<string, string>>()
                 : new Dictionary<string, string>();
+            ChampionMap = new Dictionary<string, KeyValuePair<string, string>>();
+            if (SlotData.TryGetValue("champion_map", out var champs2) && champs2 != null)
+                foreach (var room in JObject.FromObject(champs2))
+                    ChampionMap[room.Key] = new KeyValuePair<string, string>((string)room.Value["from"], (string)room.Value["to"]);
             MonsterRandomizer.Reset();
         }
 

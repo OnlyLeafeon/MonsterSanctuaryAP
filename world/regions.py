@@ -1,6 +1,7 @@
 from BaseClasses import Region
 
 from .rules import rf
+from .shortcuts import SHORTCUT_LINKS
 
 
 def create_region(name: str, player: int, multiworld) -> Region:
@@ -1810,99 +1811,11 @@ def create_regions(world) -> dict:
     rf.connect(regions, 'AbandonedTower_NorthHidden', 'AbandonedTower_North8', player),
     rf.connect(regions, 'AbandonedTower_Final', 'AbandonedTower_North9', player),
 
-    # Door links present in the game's own map data (WorldData.Maps: rooms
-    # whose doors touch across a room edge) but missing from the export above.
-    # Where one direction already existed, the other reuses its requirement.
-    game_links = [
-        # (from, to, requirement)
-        ('AncientWoods_South1_Lower', 'MagmaChamber_North5_Upper', None),
-        ('MagmaChamber_North5_Upper', 'AncientWoods_South1_Lower', None),
-        ('AncientWoods_South4', 'AncientWoods_SouthHidden4', None),
-        ('AncientWoods_SouthHidden4', 'AncientWoods_South4', None),
-        ('AncientWoods_East3', 'AncientWoods_East2_East', None),
-        ('BlueCave_East2_Upper', 'StrongholdDungeon_West4', None),
-        ('StrongholdDungeon_West4', 'BlueCave_East2_Upper', None),
-        ('BlobBurg_Center3', 'BlobBurg_Worms', 'DJ | DL | S'),
-        ('ForgottenWorld_DracomerLair', 'ForgottenWorld_Waters1_Middle', None),
-        ('ForgottenWorld_Waters1_Middle', 'ForgottenWorld_DracomerLair', None),
-        ('ForgottenWorld_Jungle4', 'ForgottenWorld_JungleShortcut', None),
-        ('ForgottenWorld_JungleShortcut', 'ForgottenWorld_Jungle4', None),
-        ('HorizonBeach_Center1', 'HorizonBeach_Center2', None),
-        ('HorizonBeach_Center2', 'HorizonBeach_Center1', None),
-        ('HorizonBeach_Center5', 'HorizonBeach_FWExit', None),
-        ('HorizonBeach_FWExit', 'HorizonBeach_Center5', None),
-        ('KeeperStronghold_KeepersTowers', 'KeeperStronghold_DuelCircle', None),
-        ('MagmaChamber_Center9_Upper', 'MagmaChamber_East1', None),
-        ('MagmaChamber_East1', 'MagmaChamber_Center9_Upper', None),
-        ('MagmaChamber_East2', 'MagmaChamber_East3_Upper', None),
-        ('MagmaChamber_East3_Upper', 'MagmaChamber_East2', None),
-        ('MagmaChamber_South7_East', 'MagmaChamber_South8', None),
-        ('MagmaChamber_South8', 'MagmaChamber_South7_East', None),
-        ('StrongholdDungeon_West2', 'StrongholdDungeon_West3', None),
-        ('StrongholdDungeon_West3', 'StrongholdDungeon_West2', None),
-        ('SunPalace_EastSewers2', 'SunPalace_EastSewers6', 'DJ | TaA'),
-        ('SunPalace_EastSewers6', 'Underworld_West1', None),
-        ('Underworld_West1', 'SunPalace_EastSewers6', None),
-        ('SunPalace_Center', 'SunPalace_North3', None),
-        ('Underworld_EastCatacomb5', 'Underworld_EastCatacomb6_West', None),
-        ('Underworld_EastCatacomb6_West', 'Underworld_EastCatacomb5', None),
-        ('Underworld_Center4', 'Underworld_WestCatacomb4_Lower', None),
-        ('Underworld_WestCatacomb4_Lower', 'Underworld_Center4', None),
-        ('Underworld_WestCatacomb5_East', 'Underworld_WestCatacomb9_Interior', None),
-        ('Underworld_WestCatacomb9_Interior', 'Underworld_WestCatacomb5_East', None),
-    ]
-    for a, b, logic in game_links:
+    # Shortcuts and other doors the export left out (see shortcuts.py). Many
+    # open from one side only, so each needs the event of opening it. Doors
+    # that are one way in the game (drops, ledges) get no link back.
+    for a, b, logic in SHORTCUT_LINKS:
         rf.connect(regions, a, b, player, logic)
-
-    # Return trips for doorways the export only listed one way. Each pair of
-    # rooms is confirmed adjacent by a door in the game's map data, and the
-    # trip back reuses the forward requirement.
-    return_links = [
-        ('AbandonedTower_Center7', 'AbandonedTower_Center10_Shortcut', None),
-        ('AncientWoods_South4', 'AncientWoods_South2', 'DJ & DLA'),
-        ('StrongholdDungeon_East4', 'AncientWoods_WestDescent2', 'DJ | TaA'),
-        ('BlobBurg_Center1', 'BlobBurg_Center3', None),
-        ('BlobBurg_Center2', 'BlobBurg_Center4', 'DJ | DL'),
-        ('BlobBurg_Center4', 'BlobBurg_Center5', None),
-        ('BlobBurg_Center1', 'BlobBurg_East4', None),
-        ('BlobBurg_Center4', 'BlobBurg_West1', 'DJ | S'),
-        ('BlueCave_WestStairwell', 'BlueCave_ChampionRoom', None),
-        ('MountainPath_Center6_Lower', 'BlueCave_ChampionRoom2_WestAccess', None),
-        ('BlueCave_Platforms', 'BlueCave_NorthFork_Lower', None),
-        ('BlueCave_WestWaters7_West', 'BlueCave_WestWaters4_Upper', None),
-        ('BlueCave_WestWaters4_Upper', 'BlueCave_WestWaters7_East', None),
-        ('ForgottenWorld_Fall2', 'ForgottenWorld_Fall1', None),
-        ('ForgottenWorld_Fall1', 'HorizonBeach_FWEntrance4', None),
-        ('HorizonBeach_South6', 'HorizonBeach_South2', 'DJ | S'),
-        ('HorizonBeach_TreasureCaveEntrance', 'HorizonBeach_TreasureCave1', None),
-        ('MagmaChamber_North5_Lower', 'MagmaChamber_North3', None),
-        ('MagmaChamber_North2', 'MagmaChamber_West5', None),
-        ('MountainPath_Center2', 'MountainPath_Center1', None),
-        ('MountainPath_North5', 'MountainPath_East1', None),
-        ('MysticalWorkshop_West3_Access', 'MysticalWorkshop_Center1_Upper', 'DJ | TaA'),
-        ('MysticalWorkshop_South4', 'MysticalWorkshop_South3_Middle', 'DJ | DL'),
-        ('MysticalWorkshop_South3_Lower', 'MysticalWorkshop_South4', 'DJ | DL'),
-        ('MysticalWorkshop_Center1_Lower', 'MysticalWorkshop_West3_Access', None),
-        ('SnowyPeaks_WestMountain1', 'SnowyPeaks_West4', 'DJ'),
-        ('StrongholdDungeon_Central1', 'StrongholdDungeon_North2', None),
-        ('StrongholdDungeon_North4', 'StrongholdDungeon_North3', None),
-        ('StrongholdDungeon_West2', 'StrongholdDungeon_West1', None),
-        ('SunPalace_South1_Upper', 'SunPalace_Center', None),
-        ('SunPalace_East3', 'SunPalace_East6', None),
-        ('SunPalace_Center', 'SunPalace_North1', None),
-        ('SunPalace_South1_Upper', 'SunPalace_South2', None),
-        ('SunPalace_South2', 'SunPalace_South4', None),
-        ('SunPalace_West2', 'SunPalace_West5', None),
-        ('SunPalace_South1_Lower', 'SunPalace_WestSewers1', 'DJ | TaA'),
-        ('Underworld_EastCatacomb3', 'Underworld_Center1', None),
-        ('Underworld_EastCatacomb2', 'Underworld_EastCatacomb1', None),
-        ('Underworld_EastCatacomb2', 'Underworld_EastCatacomb7', None),
-        ('Underworld_EastCatacomb3', 'Underworld_EastCatacomb8', None),
-        ('Underworld_WestCatacomb1', 'Underworld_WestCatacomb5_West', None),
-    ]
-    for a, b, logic in return_links:
-        if not any(exit_.connected_region.name == b for exit_ in regions[a].exits):
-            rf.connect(regions, a, b, player, logic)
 
     # Within-room trips with no link in the export.
     rf.connect(regions, 'MysticalWorkshop_West3_Access', 'MysticalWorkshop_West3', player)

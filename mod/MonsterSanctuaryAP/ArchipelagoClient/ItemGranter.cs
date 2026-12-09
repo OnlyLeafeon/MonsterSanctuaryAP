@@ -76,7 +76,7 @@ namespace MonsterSanctuaryAP.ArchipelagoClient
             {
                 var prefab = MonsterRandomizer.FindPrefab(name);
                 var monster = prefab != null ? prefab.GetComponent<Monster>() : null;
-                if (monster != null && ProgressManager.Instance.WasChampionKilled(monster)) count++;
+                if (monster != null && ChampionRandomizer.VanillaChampionBeaten(monster)) count++;
             }
             return count;
         }

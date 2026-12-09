@@ -8,8 +8,9 @@ whose ability clears them (see rules.py).
 
 data/encounters.json lists, per room (scene), the monsters of its wild
 encounters (Normal and GuaranteedEggDrop) and of its champion fights. It was
-exported from the game's own WorldData.Maps. Only wild encounters are shuffled;
-the client leaves champion fights alone too.
+exported from the game's own WorldData.Maps. Wild encounters are shuffled by
+area (monster_map); champion fights only by the Randomize Champions option
+(champion_map: the champion itself, never its minions).
 """
 from __future__ import annotations
 
@@ -84,9 +85,9 @@ def _bijection(pool: Iterable[str], rng: Random) -> Dict[str, str]:
     return dict(zip(sources, targets))
 
 
-def obtainable_monsters(monster_map: Dict[str, Dict[str, str]]) -> set:
+def obtainable_monsters(monster_map: Dict[str, Dict[str, str]], champion_map: Dict[str, str] = None) -> set:
     """Monsters the player can get at all: met somewhere, or eggs that are items."""
-    return set(monster_rooms(monster_map)) | set(EGG_ITEMS)
+    return set(monster_rooms(monster_map, champion_map)) | set(EGG_ITEMS)
 
 
 # Monsters some location needs regardless of abilities (the Cryomancer trades
@@ -94,15 +95,57 @@ def obtainable_monsters(monster_map: Dict[str, Dict[str, str]]) -> set:
 REQUIRED_MONSTERS = {"Dodo"}
 
 
-def covers_every_obstacle(monster_map: Dict[str, Dict[str, str]]) -> bool:
+def covers_every_obstacle(monster_map: Dict[str, Dict[str, str]], champion_map: Dict[str, str] = None) -> bool:
     """True if every obstacle type can still be cleared by some obtainable monster,
     and every monster a location needs can still be met."""
-    obtainable = obtainable_monsters(monster_map)
+    obtainable = obtainable_monsters(monster_map, champion_map)
     if not REQUIRED_MONSTERS <= obtainable:
         return False
     have = {ability for name in obtainable
             for ability in ability_data.monsterlist.get(name, {}).get("ability", [])}
     return all(set(info["abilitys"]) & have for info in ability_data.ability_uses.values())
+
+
+# RandomizeChampions values (see options.py).
+CHAMPIONS_OFF = 0
+CHAMPIONS_SHUFFLE = 1
+CHAMPIONS_RANDOM = 2
+
+
+def build_champion_map(mode: int, rng: Random, monster_map: Dict[str, Dict[str, str]],
+                       attempts: int = 200) -> Dict[str, str]:
+    """Champion room -> the monster fought there instead, only listing changes.
+
+    Monsters only appear once, so a champion kill (recorded per monster by the
+    game) stays tied to one room.
+    """
+    from .champions import CHAMPIONS
+    if mode == CHAMPIONS_OFF:
+        return {}
+    rooms = [room for room, _ in CHAMPIONS]
+    vanilla = dict(CHAMPIONS)
+    if mode == CHAMPIONS_SHUFFLE:
+        pool = [champion for _, champion in CHAMPIONS]
+    else:
+        pool = sorted(name for name in ability_data.monsterlist
+                      if name not in UNCATCHABLE and name not in SPECTRALS and name not in EGG_ITEMS)
+    for _ in range(attempts):
+        picks = rng.sample(pool, len(rooms))
+        champion_map = {room: pick for room, pick in zip(rooms, picks) if pick != vanilla[room]}
+        if covers_every_obstacle(monster_map, champion_map):
+            return champion_map
+    raise RuntimeError("Could not place champions so that every exploration ability stays obtainable.")
+
+
+def _champions_of(scene: str, room: Dict[str, List[str]], champion_map: Dict[str, str]) -> List[str]:
+    """Monsters of the room's champion fights, with the champion swapped."""
+    names = list(room["champion"])
+    new = (champion_map or {}).get(scene)
+    if new:
+        from .champions import CHAMPIONS
+        old = dict(CHAMPIONS)[scene]
+        names = [new if name == old else name for name in names]
+    return names
 
 
 def build_monster_map(grouping: int, rng: Random, attempts: int = 200) -> Dict[str, Dict[str, str]]:
@@ -152,18 +195,21 @@ def _shuffle(grouping: int, rng: Random) -> Dict[str, Dict[str, str]]:
     }
 
 
-def monster_rooms(monster_map: Dict[str, Dict[str, str]]) -> Dict[str, List[str]]:
+def monster_rooms(monster_map: Dict[str, Dict[str, str]], champion_map: Dict[str, str] = None) -> Dict[str, List[str]]:
     """Monster -> rooms (scenes) where it can be met after randomization."""
     rooms: Dict[str, set] = {}
     for scene, room in ENCOUNTERS.items():
         changes = monster_map.get(area_of(scene), {})
-        met = {changes.get(name, name) for name in room["wild"]} | set(room["champion"])
+        met = {changes.get(name, name) for name in room["wild"]} | set(_champions_of(scene, room, champion_map))
         for name in met - UNCATCHABLE:
             rooms.setdefault(name, set()).add(scene)
-    return {name: sorted(scenes) for name, scenes in rooms.items()}
+    # Sorted: events are created in this order, and generation must not depend
+    # on set iteration (string hashes change between runs).
+    return {name: sorted(scenes) for name, scenes in sorted(rooms.items())}
 
 
-def monster_locations(monster_map: Dict[str, Dict[str, str]]) -> Dict[str, Dict[str, List[str]]]:
+def monster_locations(monster_map: Dict[str, Dict[str, str]],
+                      champion_map: Dict[str, str] = None) -> Dict[str, Dict[str, List[str]]]:
     """Monster -> {"wild": rooms, "champion": rooms} after randomization, for
     the game's monster journal."""
     result: Dict[str, Dict[str, set]] = {}
@@ -171,7 +217,7 @@ def monster_locations(monster_map: Dict[str, Dict[str, str]]) -> Dict[str, Dict[
         changes = monster_map.get(area_of(scene), {})
         for name in {changes.get(n, n) for n in room["wild"]} - UNCATCHABLE:
             result.setdefault(name, {"wild": set(), "champion": set()})["wild"].add(scene)
-        for name in set(room["champion"]) - UNCATCHABLE:
+        for name in set(_champions_of(scene, room, champion_map)) - UNCATCHABLE:
             result.setdefault(name, {"wild": set(), "champion": set()})["champion"].add(scene)
     return {name: {kind: sorted(rooms) for kind, rooms in kinds.items()} for name, kinds in sorted(result.items())}
 

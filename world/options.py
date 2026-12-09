@@ -125,6 +125,23 @@ class AbilityLock(Choice):
     default = 0
 
 
+class RandomizeChampions(Choice):
+    """
+    Changes which monster you fight in each champion fight. The fight keeps its
+    room, level, minions and champion passive; beating it counts for that
+    room (Keeper rank, champion goals, story events).
+
+    Off: vanilla champions.
+    Shuffle: the champions swap rooms with each other.
+    Any: any monster can be a champion (no monster twice).
+    """
+    display_name = "Randomize Champions"
+    option_off = 0
+    option_shuffle = 1
+    option_any = 2
+    default = 0
+
+
 class DisabledPlugins(OptionSet):
     """
     Monster Sanctuary plugins (.mspl files in the msplugins folder next to the
@@ -148,6 +165,7 @@ class MonsterSanctuaryOptions(PerGameCommonOptions):
     scouhint: ScoutHints
     skillran: SkillTreeRando
     ability_lock: AbilityLock
+    champran: RandomizeChampions
     eggdrop: AlwaysDropEgg
     death_link: DeathLink
     disabled_plugins: DisabledPlugins
@@ -164,6 +182,7 @@ option_groups = [
         RandomizeMonsterGrouping,
         SkillTreeRando,
         AbilityLock,
+        RandomizeChampions,
     ]),
     OptionGroup("Locations",[
         UnderworldChecks,

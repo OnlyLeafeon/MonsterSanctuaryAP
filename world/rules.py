@@ -9,6 +9,7 @@ from .logic_export import note_add, note_set
 
 from .monster_logic import monster_items_for_obstacle, obstacle_alternatives
 from .sheet_logic import sheet_logic
+from .shortcuts import SHORTCUT_EVENTS
 
 Rule = Callable[[object], bool]
 
@@ -36,6 +37,9 @@ class RuleFactory:
         "ST5": ("Sanctuary Token", 5),
         "BM3": ("Blob Monument Activated", 3),
         "BCS": ("Blue Caves Switches Access", 1),
+        "RS": "Runestone Shard",
+        # Shortcut events (shortcuts.py).
+        **{token: (item, count) for token, (item, count, _where) in SHORTCUT_EVENTS.items()},
     }
 
     obstacle_table = {
