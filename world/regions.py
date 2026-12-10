@@ -1539,7 +1539,7 @@ def create_regions(world) -> dict:
     rf.connect(regions, 'MysticalWorkshop_West1', 'MysticalWorkshop_Center8_Lower', player, 'DJ | DL'),
     rf.connect(regions, 'MysticalWorkshop_West2', 'MysticalWorkshop_West1', player),
     rf.connect(regions, 'MysticalWorkshop_West3_Access', 'MysticalWorkshop_Center1_Lower', player),
-    rf.connect(regions, 'MysticalWorkshop_West3', 'AbandonedTower_Entrance', player),
+    rf.connect(regions, 'MysticalWorkshop_West3', 'AbandonedTower_Entrance', player, 'WSK3'),
     rf.connect(regions, 'MysticalWorkshop_East1', 'MysticalWorkshop_Center3', player, 'DJ | DL'),
     rf.connect(regions, 'MysticalWorkshop_East1', 'MysticalWorkshop_East2', player, 'DJ | DL'),
     rf.connect(regions, 'MysticalWorkshop_East1', 'MysticalWorkshop_North1', player, 'DJ | DL'),
