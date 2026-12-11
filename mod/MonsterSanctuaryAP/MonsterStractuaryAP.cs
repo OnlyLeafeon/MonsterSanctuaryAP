@@ -16,7 +16,7 @@ namespace MonsterSanctuaryAP
     {
         public const string PluginGUID = "com.slotlock.monstersanctuaryap";
         public const string PluginName = "MonsterSanctuaryAP";
-        public const string PluginVersion = "0.3.2";
+        public const string PluginVersion = "0.3.3";
 
         internal static ManualLogSource Log;
         private Harmony harmony;
