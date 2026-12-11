@@ -47,3 +47,18 @@ class TestShortcuts(WorldTestBase):
                             for a, b, _logic in SHORTCUT_LINKS))
         state = self.state_without("Forgotten World to Horizon Beach Shortcut")
         self.assertTrue(self.multiworld.get_region("HorizonBeach_West2", 1).can_reach(state))
+
+    def test_abandoned_tower_needs_all_workshop_keys(self):
+        # The wall to the tower moves when the lever in the Mad Eye room is
+        # pulled, and that room is behind all three Mystical Workshop Keys.
+        from BaseClasses import CollectionState
+        pool = [item for item in self.multiworld.itempool if item.player == 1 and item.advancement]
+        keys = [item for item in pool if item.name == "Mystical Workshop Key"]
+        self.assertEqual(3, len(keys))
+        tower = self.multiworld.get_region("AbandonedTower_Entrance", 1)
+        for held in (2, 3):
+            state = CollectionState(self.multiworld)
+            for item in [item for item in pool if item not in keys] + keys[:held]:
+                state.collect(item, True)
+            state.sweep_for_advancements()
+            self.assertEqual(held == 3, tower.can_reach(state), f"{held} keys")
